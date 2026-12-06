@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * Lumina 4K MCP server (stdio, zero dependencies).
+ * Ai_UpScaler MCP server (stdio, zero dependencies).
  *
  * Lets any MCP-capable IDE or assistant (VS Code, Cursor, Claude Desktop,
- * Windsurf…) drive a running Lumina studio: inspect providers, configure the
+ * Windsurf…) drive a running Ai_UpScaler studio: inspect providers, configure the
  * OpenAI-compatible AI provider, fetch models, run smart-context analysis,
  * and upscale images end to end.
  *
- * Tools talk to the Lumina HTTP API (default http://127.0.0.1:3000, override
+ * Tools talk to the Ai_UpScaler HTTP API (default http://127.0.0.1:3000, override
  * with LUMINA_URL). Start the studio first: npm run dev / npm start.
  *
  * Register (VS Code / Cursor `.mcp.json`, Claude Desktop `mcpServers`):
- *   { "mcpServers": { "lumina-4k": {
+ *   { "mcpServers": { "ai-upscaler": {
  *       "command": "node",
  *       "args": ["<repo>/mcp/server.mjs"],
  *       "env": { "LUMINA_URL": "http://127.0.0.1:3000" } } } }
@@ -25,7 +25,7 @@ const POLL_INTERVAL_MS = 1000;
 const POLL_TIMEOUT_MS = 1000 * 60 * 10;
 const PROTOCOL_VERSION = "2024-11-05";
 
-const SERVER_INFO = { name: "lumina-4k", version: "1.0.0" };
+const SERVER_INFO = { name: "ai-upscaler", version: "1.0.0" };
 
 /* ---------------------------------- MCP plumbing ---------------------------------- */
 
@@ -104,13 +104,13 @@ const TOOLS = [
   {
     name: "lumina_status",
     description:
-      "Lumina 4K studio status: upscale providers (demo/Replicate/Fal/local/OpenAI-compatible), AI provider configuration (masked), limits and batch capabilities.",
+      "Ai_UpScaler studio status: upscale providers (demo/Replicate/Fal/local/OpenAI-compatible), AI provider configuration (masked), limits and batch capabilities.",
     inputSchema: { type: "object", properties: {} },
     async run() {
       const catalog = await api("/api/upscale");
       const ai = await api("/api/ai/config").catch(() => null);
       return [
-        `Lumina 4K at ${LUMINA_URL}`,
+        `Ai_UpScaler at ${LUMINA_URL}`,
         `Default provider: ${catalog.defaultProvider}`,
         ...catalog.providers.map((p) => `  · ${p.label} (${p.id}, ${p.mode}): ${p.available ? "available" : "not configured"} — ${p.detail}`),
         `Limits: ${catalog.limits.maxEdge}px edge, ${catalog.limits.maxFileBytes / 1048576}MB files, ${catalog.limits.allowedMime.join(", ")}`,
@@ -193,7 +193,7 @@ const TOOLS = [
   {
     name: "lumina_upscale",
     description:
-      "Upscale an image through the Lumina studio (demo engine, configured AI provider, or pinned provider) and save the result next to the input or to output_path.",
+      "Upscale an image through the Ai_UpScaler studio (demo engine, configured AI provider, or pinned provider) and save the result next to the input or to output_path.",
     inputSchema: {
       type: "object",
       required: ["image_path"],
@@ -374,4 +374,4 @@ async function handleMessage(line) {
   }
 }
 
-console.error(`[lumina-4k MCP] ready · studio at ${LUMINA_URL} · ${TOOLS.length} tools`);
+console.error(`[ai-upscaler MCP] ready · studio at ${LUMINA_URL} · ${TOOLS.length} tools`);

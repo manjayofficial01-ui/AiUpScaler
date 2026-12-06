@@ -1,8 +1,8 @@
 {
-  "name": "lumina-4k",
-  "version": "1.0.0",
+  "name": "ai-upscaler",
+  "version": "1.1.0",
   "private": true,
-  "description": "Lumina 4K — AI image upscaler studio",
+  "description": "Ai_UpScaler — AI image upscaler studio",
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",

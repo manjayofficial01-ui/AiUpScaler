@@ -2,6 +2,7 @@
 
 import { ArrowRight, ChevronDown, Images, SlidersHorizontal } from "lucide-react";
 import { useMemo } from "react";
+import { APP_BUILD_DATE, APP_NAME_SHORT, APP_TAGLINE, appVersionLabel } from "@/lib/app-info";
 import { cropDimensions, planForImage } from "@/lib/resolution";
 import { useActiveImage, useStudio } from "@/lib/store";
 import { cn, formatBytes } from "@/lib/utils";
@@ -38,12 +39,18 @@ export function TopBar() {
         </div>
         <div className="leading-none">
           <div className="flex items-center gap-1.5">
-            <span className="text-[12px] font-semibold tracking-[0.18em] text-zinc-100">LUMINA</span>
+            <span className="text-[12px] font-semibold tracking-[0.14em] text-zinc-100">{APP_NAME_SHORT}</span>
             <span className="rounded-[3px] bg-accent px-1 py-[1px] text-[8px] font-bold tracking-wider text-ink-950">
               4K
             </span>
+            <span
+              className="rounded-[3px] border border-line bg-ink-850 px-1 py-[1px] font-mono text-[8px] font-medium tracking-wide text-zinc-500"
+              title={`Build ${APP_BUILD_DATE}`}
+            >
+              {appVersionLabel()}
+            </span>
           </div>
-          <span className="mt-1 block text-[8px] uppercase tracking-[0.2em] text-zinc-600">Upscale studio</span>
+          <span className="mt-1 block text-[8px] uppercase tracking-[0.2em] text-zinc-600">{APP_TAGLINE}</span>
         </div>
       </div>
 

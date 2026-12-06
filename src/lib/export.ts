@@ -197,7 +197,7 @@ export async function exportBatch(
   onProgress?.(100, "Ready");
 
   const stamp = new Date().toISOString().slice(0, 10);
-  downloadBlob(archive, `lumina-4k_${done.length}-images_${stamp}.zip`);
+  downloadBlob(archive, `Ai_UpScaler_${done.length}-images_${stamp}.zip`);
   return { count: done.length, bytes: archive.size };
 }
 

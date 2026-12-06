@@ -38,7 +38,7 @@ export function sanitizeBaseName(name: string) {
       .replace(/[^\w\-. ]+/g, "")
       .trim()
       .replace(/\s+/g, "-")
-      .slice(0, 64) || "lumina"
+      .slice(0, 64) || "ai-upscaler"
   );
 }
 

@@ -1,4 +1,4 @@
-# Lumina 4K — AI Image Upscaler Studio
+# Ai_UpScaler — AI Image Upscaler Studio
 
 A dark studio workspace for restoring and upscaling images to exact 4K, with faithful and
 generative engines, a batch queue and 300 DPI print export.

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from "next";
+import { APP_TITLE } from "@/lib/app-info";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Lumina 4K — AI Image Upscaler Studio",
+  title: APP_TITLE,
   description:
     "Restore, upscale and re-detail images to 4K with faithful and creative engines, batch queues and 300 DPI print export.",
 };

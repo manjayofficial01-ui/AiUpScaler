@@ -12,7 +12,7 @@ import type { ProviderPollResult, ProviderSubmitInput, ProviderSubmitResult, Ups
  */
 export const demoProvider: UpscaleProvider = {
   id: "demo",
-  label: "Lumina Demo Engine",
+  label: "Ai_UpScaler Demo Engine",
   mode: "client",
   engines: ["faithful", "creative"] satisfies EngineMode[],
   detail: "On-device pipeline · no API key required",
