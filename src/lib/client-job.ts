@@ -44,6 +44,38 @@ async function sourceBitmap(url: string) {
   return createImageBitmap(blob);
 }
 
+/**
+ * Remote engines answer at their model-native size; the final canvas pass
+ * pins the pixels to the exact planned dimensions so exports stay 4K-exact.
+ */
+async function finalizeRemoteBlob(blob: Blob, width: number, height: number): Promise<Blob> {
+  let bitmap: ImageBitmap;
+  try {
+    bitmap = await createImageBitmap(blob);
+  } catch {
+    return blob;
+  }
+  if (bitmap.width === width && bitmap.height === height) {
+    bitmap.close();
+    return blob;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    bitmap.close();
+    return blob;
+  }
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bitmap, 0, 0, width, height);
+  bitmap.close();
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((out) => (out ? resolve(out) : reject(new Error("Could not finalize the remote result."))), "image/png");
+  });
+}
+
 export async function loadApiConfig(): Promise<ApiConfig | null> {
   try {
     const response = await fetch("/api/upscale", { cache: "no-store" });
@@ -125,13 +157,14 @@ async function runRemote(
       const imageResponse = await fetch(payload.job.resultUrl, { signal });
       if (!imageResponse.ok) throw new Error("Could not download the upscaled result.");
       const blob = await imageResponse.blob();
-      const url = URL.createObjectURL(blob);
+      const finalized = await finalizeRemoteBlob(blob, payload.job.plan.width, payload.job.plan.height);
+      const url = URL.createObjectURL(finalized);
       patch({
         status: "done",
         progress: 100,
         phase: "finalizing",
         resultUrl: url,
-        resultBlob: blob,
+        resultBlob: finalized,
         resultWidth: payload.job.plan.width,
         resultHeight: payload.job.plan.height,
         error: null,
@@ -190,6 +223,7 @@ export async function startUpscale(imageId: string) {
       settings: item.settings,
       source: { name: item.name, mime: item.type, width: item.width, height: item.height },
       crop: item.crop,
+      provider: store.preferredProvider && store.preferredProvider !== "auto" ? store.preferredProvider : undefined,
       upload,
     });
 

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useMemo } from "react";
 import { cancelUpscale, startUpscale } from "@/lib/client-job";
+import { AiPanel } from "./AiPanel";
 import { faceRecoveryConflict, PRESET_MAP } from "@/lib/presets";
 import { cropDimensions, estimateDuration, planForImage } from "@/lib/resolution";
 import { useActiveImage, useStudio } from "@/lib/store";
@@ -91,7 +92,8 @@ export function InspectorPanel() {
           </p>
         </div>
         <div className="border-t border-line p-4">
-          <div className="rounded-lg border border-line-soft bg-ink-850/60 p-3">
+          <AiPanel hasImage={false} />
+          <div className="mt-3 rounded-lg border border-line-soft bg-ink-850/60 p-3">
             <p className="text-[9px] uppercase tracking-[0.16em] text-zinc-600">Engines</p>
             <div className="mt-2 space-y-2 text-[10px] text-zinc-500">
               <p className="flex items-center gap-1.5">
@@ -145,6 +147,8 @@ export function InspectorPanel() {
             Copy to all
           </Button>
         </div>
+
+        <AiPanel hasImage />
 
         <Section title="Quick presets" hint="tuned recipes">
           <PresetGrid active={settings.preset} onSelect={(next) => applyPreset(image.id, next)} />

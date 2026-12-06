@@ -67,7 +67,7 @@ await check("GET /api/upscale returns the provider catalog and limits", async ()
 });
 
 await check("POST creates an on-device job with an exact 4K plan", async () => {
-  const { status, json } = await post({ engine: "faithful", settings: {}, source });
+  const { status, json } = await post({ provider: "demo", engine: "faithful", settings: {}, source });
   expect(status === 201, `status ${status} ${JSON.stringify(json)}`);
   expect(json?.job?.mode === "client", `mode ${json?.job?.mode}`);
   expect(json.job.plan.width === 3840 && json.job.plan.height === 2560, `plan ${json.job.plan.width}x${json.job.plan.height}`);
@@ -78,6 +78,7 @@ await check("POST creates an on-device job with an exact 4K plan", async () => {
 
 await check("POST honours a crop when planning", async () => {
   const { status, json } = await post({
+    provider: "demo",
     engine: "faithful",
     settings: {},
     source,
@@ -103,6 +104,7 @@ await check("POST falls back for unknown preset, engine and provider", async () 
 
 await check("POST clamps an 8x request instead of rejecting it", async () => {
   const { status, json } = await post({
+    provider: "demo",
     engine: "faithful",
     settings: { target: { mode: "8x", customW: 3840, customH: 2160, lock: true } },
     source: { ...source, width: 2000, height: 1500 },
@@ -170,7 +172,7 @@ await check("PATCH refuses to rewrite a finished job", async () => {
 });
 
 await check("PATCH rejects an invalid status", async () => {
-  const fresh = await post({ engine: "faithful", settings: {}, source });
+  const fresh = await post({ provider: "demo", engine: "faithful", settings: {}, source });
   expect(fresh.status === 201, `setup status ${fresh.status}`);
   const { status } = await call(`/api/upscale/${fresh.json.job.id}`, {
     method: "PATCH",
@@ -187,7 +189,7 @@ await check("DELETE reports a finished job as not cancelable", async () => {
 });
 
 await check("DELETE cancels a live job", async () => {
-  const created = await post({ engine: "faithful", settings: {}, source });
+  const created = await post({ provider: "demo", engine: "faithful", settings: {}, source });
   const id = created.json.job.id;
   const { status, json } = await call(`/api/upscale/${id}`, { method: "DELETE" });
   expect(status === 200, `status ${status}`);

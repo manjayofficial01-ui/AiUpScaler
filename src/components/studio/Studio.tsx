@@ -3,6 +3,7 @@
 import { ImagePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { loadApiConfig } from "@/lib/client-job";
+import { loadAiConfig } from "@/lib/client-ai";
 import { useStudio } from "@/lib/store";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
@@ -16,6 +17,7 @@ export default function Studio() {
 
   useEffect(() => {
     void loadApiConfig();
+    void loadAiConfig();
   }, []);
 
   useEffect(() => {

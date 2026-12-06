@@ -8,6 +8,7 @@ npm install
 npm run dev        # http://localhost:3000
 npm run verify     # typecheck + unit tests + build
 npm run smoke      # API contract checks against a running server (add --heavy for the 413 path)
+npm run smoke:ai   # offline AI-provider end-to-end (spins up a mock OpenAI server)
 ```
 
 No API keys are needed. With no credentials configured, Lumina runs its **demo engine**, which
@@ -108,6 +109,11 @@ Set any of the following to route jobs through a hosted provider. The adapter pa
 | `REPLICATE_API_TOKEN`   | Replicate | `nightmareai/real-esrgan`, `philz1337x/clarity-upscaler` |
 | `FAL_KEY`               | Fal.ai    | `fal-ai/real-esrgan` (faithful)                    |
 | `LOCAL_INFERENCE_URL`   | Local     | Your Real-ESRGAN / Flux-Upscaler endpoint          |
+| `OPENAI_API_KEY` / `OPENAI_BASE_URL` | OpenAI-compatible | Any `/v1` endpoint: OpenAI, Gemini, OpenRouter, Groq, Together, Ollama, LM Studio, vLLM |
+
+When several credentials are present, the studio prefers the OpenAI-compatible
+provider (configurable in the AI panel), then Replicate, Fal, local — and demo
+only when nothing is configured. `UPSCALE_PROVIDER` pins one explicitly.
 
 ```
 POST $LOCAL_INFERENCE_URL
@@ -121,6 +127,61 @@ POST $LOCAL_INFERENCE_URL
 
 Remote jobs store their provider URLs server-side; the browser only sees
 `/api/upscale/:jobId/result`.
+
+## AI provider (OpenAI-compatible, default)
+
+The **AI provider** section of the inspector configures any OpenAI-compatible
+endpoint — the same protocol spoken by hosted providers and local runtimes:
+
+- **Presets:** OpenAI, Google Gemini (compatibility layer), OpenRouter, Groq,
+  Together AI, Ollama, LM Studio, vLLM / custom.
+- **Base URL + API key** with a masked display (`sk-ab…1234`); re-saving model
+  picks never requires re-pasting the key. Keys live in server memory only —
+  never written to disk.
+- **Auto model fetch:** the Fetch button calls `GET {baseUrl}/models`, filters
+  image-capable and vision-capable models, and caches for five minutes.
+- **Smart context:** sends a downscaled copy of the frame to the vision model
+  and applies a suggested recipe (preset, engine, denoise, sharpen, creative
+  params, face recovery) with a one-sentence rationale. Suggestions are
+  editable settings, never forced.
+- **Remote upscaling** uses `POST {baseUrl}/images/edits` (JSON first, strict
+  multipart fallback). The result is finalized to the exact planned 4K
+  dimensions in the browser, so exports stay 4K-exact.
+
+Runtime configuration API: `GET/PUT/DELETE /api/ai/config`,
+`GET /api/ai/models?refresh=1`, `POST /api/ai/analyze`.
+
+## MCP server — drive Lumina from any IDE
+
+`mcp/server.mjs` is a zero-dependency MCP (Model Context Protocol) stdio
+server exposing the running studio to MCP-capable IDEs and assistants:
+
+| Tool | Purpose |
+| ---- | ------- |
+| `lumina_status` | Providers, AI config (masked), limits |
+| `lumina_configure_ai` | Set preset / base URL / API key / models at runtime |
+| `lumina_list_models` | Auto-fetch the model catalogue |
+| `lumina_analyze` | Smart-context settings suggestion for an image file |
+| `lumina_upscale` | Upscale a local file and save the 4K result next to it |
+| `lumina_job` | Poll a job by id |
+
+Register it (start the studio first, `npm run dev` or `npm start`):
+
+```jsonc
+// VS Code / Cursor: .mcp.json · Claude Desktop: mcpServers
+{
+  "mcpServers": {
+    "lumina-4k": {
+      "command": "node",
+      "args": ["<repo>/mcp/server.mjs"],
+      "env": { "LUMINA_URL": "http://127.0.0.1:3000" }
+    }
+  }
+}
+```
+
+The server talks to the studio's HTTP API, so IDE-driven runs use exactly the
+same job pipeline, limits and provider resolution as the browser.
 
 ## API
 

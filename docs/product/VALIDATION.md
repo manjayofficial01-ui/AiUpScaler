@@ -1,17 +1,20 @@
-# Validation — harness + harden pass (branch `chore/harness-harden`)
+# Validation — harness + harden pass (branch `chore/harness-harden`, carried into `feat/ai-providers-mcp`)
 
-Baseline revision: `29c392a` (main). Candidate: working tree of `chore/harness-harden` at the commit noted in PROGRESS.md. All claims below are observed unless marked derived.
+Baseline revision: `29c392a` (main). Candidate: working tree of the feature branch. All claims below are observed unless marked derived.
 
 ## Commands
 
 | Gate | Command | Result |
 |---|---|---|
 | Types | `npm run typecheck` | pass (exit 0) |
-| Unit tests | `npm test` (Node test runner, 41 tests) | 41 pass / 0 fail |
+| Unit tests | `npm test` (Node test runner, 52 tests) | 52 pass / 0 fail |
 | Build | `npm run build` (Next 15.5.29) | pass, 5/5 pages |
 | Combined | `npm run verify` | pass (exit 0) |
 | API contract | `npm run smoke` + `--heavy` against `next start` | 18 pass / 0 fail (incl. 413 oversize) |
-| E2E journey | preview browser: sample → POST /api/upscale → on-device render → PATCH → split-curtain compare | verified: filmstrip DONE at 3840×2560, render 1.9s |
+| AI provider E2E | `npm run smoke:ai` (mock OpenAI server, offline) | 8 pass / 0 fail |
+| MCP protocol | stdio probe: initialize / tools/list / tools/call | verified: 6 tools listed, status + configure round-trips |
+| E2E journey (demo) | preview browser: sample → job → render → compare | verified earlier pass: DONE at 3840×2560, render 1.9s |
+| E2E journey (UI) | preview browser with AI panel rendered | panel renders all 8 presets + controls; error toast path verified against a dead endpoint |
 
 ## Defects found and fixed (evidence-based)
 
@@ -32,7 +35,16 @@ Baseline revision: `29c392a` (main). Candidate: working tree of `chore/harness-h
 
 ## Known limits / not verified
 
+- Live hosted AI calls (OpenRouter/OpenAI/Gemini with a real key) were **not** exercised: that would spend the user's credits without explicit authorization. All AI behavior is verified against a local mock of the OpenAI protocol (`npm run smoke:ai`).
 - Remote providers (Replicate/Fal/local) are unit-checked for URL guards only; live remote round-trips are **unknown** (no credentials in this environment).
 - Export/download and ZIP flow verified by code review + prior artifact only; automated browser download capture was not exercised (observed limit of this environment).
 - `--experimental-transform-types` (Node 25) backs the zero-config test runner; Node LTS (< 22.6) would need a loader alternative.
 - This review is a self cold-pass, **non-independent** (same author, same session).
+
+## AI provider + MCP pass (feat/ai-providers-mcp)
+
+- OpenAI-compatible provider (`openai-compat`) is the auto-default when configured: runtime config (browser AI panel / MCP) wins over `OPENAI_*` env, which wins over nothing (demo).
+- Smart context analyzed via vision chat; suggestion JSON is server-side clamped (numbers, enums, prompt length) before reaching the store.
+- MCP server (stdio, zero deps): 6 tools; fixed an exit-before-drain bug where in-flight tool calls were killed when stdin closed (found by probe, observed: only initialize responded).
+- Security: API keys masked in every response, raw key never serialized (unit-asserted); runtime keys live in process memory only; blank-key re-save keeps the stored secret for the same endpoint.
+- smoke-api now pins `provider: "demo"` for on-device checks — auto resolution legitimately prefers a configured AI provider (observed on this machine, which carries real `OPENAI_*` env vars).

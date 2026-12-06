@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import type { AiConfigPublic } from "./ai/config";
 import { ALLOWED_MIME, MAX_FILE_BYTES, MAX_IMAGES } from "./limits";
 import { centeredCrop } from "./resolution";
 import { cloneSettings, defaultSettings, PRESET_MAP } from "./presets";
@@ -40,6 +41,9 @@ interface StudioState extends ViewState {
   exportPrefs: ExportPrefs;
   apiConfig: ApiConfig | null;
   configError: boolean;
+  aiConfig: AiConfigPublic | null;
+  aiPresets: AiEndpointPresetSummary[];
+  preferredProvider: string;
 
   addFiles: (files: File[]) => Promise<void>;
   removeImage: (id: string) => void;
@@ -56,6 +60,19 @@ interface StudioState extends ViewState {
   setCrop: (id: string, crop: ImageItem["crop"]) => void;
   setApiConfig: (config: ApiConfig | null) => void;
   setConfigError: (error: boolean) => void;
+  setAiConfig: (config: AiConfigPublic | null, presets?: AiEndpointPresetSummary[]) => void;
+  setPreferredProvider: (provider: string) => void;
+}
+
+export interface AiEndpointPresetSummary {
+  id: string;
+  label: string;
+  baseUrl: string;
+  needsKey: boolean;
+  local: boolean;
+  detail: string;
+  model?: string;
+  visionModel?: string;
 }
 
 function createItem(file: File, width: number, height: number, settings: Settings): ImageItem {
@@ -120,6 +137,9 @@ export const useStudio = create<StudioState>((set, get) => ({
   exportPrefs: { format: "png", quality: 92, dpi: true },
   apiConfig: null,
   configError: false,
+  aiConfig: null,
+  aiPresets: [],
+  preferredProvider: "auto",
 
   viewMode: "split",
   fit: true,
@@ -307,6 +327,17 @@ export const useStudio = create<StudioState>((set, get) => ({
 
   setConfigError(error) {
     set({ configError: error });
+  },
+
+  setAiConfig(config, presets) {
+    set((state) => ({
+      aiConfig: config,
+      aiPresets: presets ?? state.aiPresets,
+    }));
+  },
+
+  setPreferredProvider(provider) {
+    set({ preferredProvider: provider });
   },
 }));
 

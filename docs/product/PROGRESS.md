@@ -1,30 +1,29 @@
 # Progress — Lumina 4K
 
-Checkpoint: 2026-12-06 · branch `chore/harness-harden` · base `29c392a` (main)
+Checkpoint: 2026-12-06 · branch `feat/ai-providers-mcp` (stacked on `chore/harness-harden`, base `29c392a`)
 
-## Scope of this pass
+## Scope of current pass
 
-Mode: **harness + harden** (user-approved default). Allowed writes: whole workspace on a feature branch. No production deployment.
+Mode: **build** (user-requested): MCP server for IDE access + OpenAI-compatible AI provider as default, popular provider presets, auto model fetch, smart context.
 
 ## Done (verified)
 
-- Unit test harness: Node built-in runner + `scripts/register-alias.mjs` (no new dependencies); 41 tests over validate / resolution / http-guards / jobs.
-- API smoke harness: `scripts/smoke-api.mjs` (18 checks, `--heavy` variant for the 413 path).
-- `npm run verify` gate: typecheck → tests → build.
-- Hardening pass over request validation, body size, job registry, provider URL handling, result proxy, PATCH ownership — see `VALIDATION.md`.
-- Two real bugs found and fixed: planner clamp overshoot (40 MP cap exceeded) and render stall in hidden tabs (`rAF` paused).
-- E2E journey verified in the preview browser (sample → 4K render → compare → DONE badge).
+- Prior pass: test harness (52 unit tests), API + AI smoke suites, `npm run verify` gate, hardening (see VALIDATION.md).
+- OpenAI-compatible provider: presets for OpenAI, Gemini, OpenRouter, Groq, Together, Ollama, LM Studio, vLLM; base URL + API key runtime config (masked, memory-only); auto model fetch with 5-min cache; smart-context vision analyzer with server-side clamping; remote upscale via /images/edits (JSON + multipart fallback) with browser-side finalize to exact 4K.
+- UI: AI provider section in the inspector (presets, base URL, key, model picker with Fetch, Smart context button, use-for-jobs toggle).
+- MCP server `mcp/server.mjs` (stdio, zero dependencies): status, configure AI, list models, analyze, upscale (with save-to-disk), job status; verified over stdio.
+- Routes: `/api/ai/config` (GET/PUT/DELETE), `/api/ai/models`, `/api/ai/analyze`; `provider` pass-through in job creation.
 
 ## Next reversible action
 
-`git checkout main && git merge chore/harness-harden` (single clean commit on top of `29c392a`; rollback = `git reset --hard 29c392a`).
+Merge `feat/ai-providers-mcp` (contains `chore/harness-harden`) into main; rollback = `git reset --hard 29c392a`.
 
 ## Candidate next steps (planned, not started)
 
-- Remote provider live tests with real credentials (Replicate/Fal/local contract).
-- Browser-level export/ZIP test with download capture.
-- ESLint config (build currently relies on Next's built-in lint only).
-- Accessibility pass on inspector/viewport keyboard flows.
+- Live hosted provider verification with a real key (needs user authorization — spends credits).
+- Persist runtime AI config optionally to a local file (currently memory-only, by design).
+- Streaming progress for remote edits; queue-position display for batched remote jobs.
+- ESLint config; browser download-capture test for export/ZIP.
 
 ## Environment notes
 
