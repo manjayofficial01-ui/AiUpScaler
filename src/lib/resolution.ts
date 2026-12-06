@@ -19,6 +19,12 @@ function toEven(value: number) {
   return rounded % 2 === 0 ? rounded : rounded + 1;
 }
 
+/** Rounds down to an even pixel count so a clamp can never overshoot a ceiling. */
+function toEvenFloor(value: number) {
+  const rounded = Math.max(2, Math.floor(value));
+  return rounded % 2 === 0 ? rounded : rounded - 1;
+}
+
 export function pickModelScale(scale: number): number {
   if (!Number.isFinite(scale) || scale <= 1) return 1;
   if (scale <= 2) return 2;
@@ -95,15 +101,21 @@ export function planResolution({ width, height, target }: PlanInput): Resolution
   const edge = Math.max(outW, outH);
   if (edge > MAX_OUTPUT_EDGE) {
     const factor = MAX_OUTPUT_EDGE / edge;
-    outW = toEven(outW * factor);
-    outH = toEven(outH * factor);
+    outW = toEvenFloor(outW * factor);
+    outH = toEvenFloor(outH * factor);
     clamped = true;
   }
   if (outW * outH > MAX_OUTPUT_PIXELS) {
     const factor = Math.sqrt(MAX_OUTPUT_PIXELS / (outW * outH));
-    outW = toEven(outW * factor);
-    outH = toEven(outH * factor);
+    outW = toEvenFloor(outW * factor);
+    outH = toEvenFloor(outH * factor);
     clamped = true;
+  }
+  // Belt and braces: the two clamps above are applied in sequence, so the
+  // pixel clamp can re-break the edge ceiling by a pixel or two.
+  while (Math.max(outW, outH) > MAX_OUTPUT_EDGE) {
+    if (outW >= outH) outW -= 2;
+    else outH -= 2;
   }
 
   const effectiveScale = Math.max(outW / srcW, outH / srcH);

@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { planResolution, estimateDuration, cropDimensions, MAX_OUTPUT_EDGE, MAX_OUTPUT_PIXELS } from "@/lib/resolution";
-import { createJob, getJob, toEnvelope, updateJob } from "@/lib/server/jobs";
+import { ALLOWED_MIME, MAX_FILE_BYTES } from "@/lib/limits";
+import { JobCapacityError, createJob, getJob, toEnvelope, updateJob } from "@/lib/server/jobs";
+import { readJsonBody } from "@/lib/server/http";
 import { providerCatalog, resolveProvider } from "@/lib/server/providers";
 import { ProviderError } from "@/lib/server/providers/types";
+import { safeResultUrl } from "@/lib/server/url-guard";
 import { ValidationError, assertPlanWithinLimits, normalizeRequest } from "@/lib/server/validate";
 import type { ApiConfig } from "@/lib/types";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const ALLOWED_MIME = ["image/png", "image/jpeg", "image/webp", "image/avif"];
+const NO_STORE = { "cache-control": "no-store" };
 
 export async function GET() {
   const provider = resolveProvider();
@@ -19,16 +22,16 @@ export async function GET() {
     limits: {
       maxEdge: MAX_OUTPUT_EDGE,
       maxPixels: MAX_OUTPUT_PIXELS,
-      maxFileBytes: 25 * 1024 * 1024,
-      allowedMime: ALLOWED_MIME,
+      maxFileBytes: MAX_FILE_BYTES,
+      allowedMime: [...ALLOWED_MIME],
     },
   };
-  return NextResponse.json(config, { headers: { "cache-control": "no-store" } });
+  return NextResponse.json(config, { headers: NO_STORE });
 }
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json().catch(() => null);
+    const body = await readJsonBody(request);
     const input = normalizeRequest(body);
 
     const provider = resolveProvider(input.provider);
@@ -66,13 +69,18 @@ export async function POST(request: Request) {
           plan,
           image: { mime: input.source.mime, dataUrl: input.upload },
         });
+        // Keep the upstream URL server-side and hand the browser the proxy
+        // path, exactly like the polled path does.
+        const upstream = safeResultUrl(submitted.resultUrl);
         updateJob(job.id, {
           externalId: submitted.externalId,
-          providerState: submitted.providerState ?? null,
-          resultUrl: submitted.resultUrl ?? null,
-          status: submitted.resultUrl ? "done" : "processing",
-          phase: submitted.resultUrl ? "finalizing" : "upscaling",
-          progress: submitted.resultUrl ? 100 : 8,
+          providerState: upstream
+            ? { ...(submitted.providerState ?? {}), upstream }
+            : (submitted.providerState ?? null),
+          resultUrl: upstream ? `/api/upscale/${job.id}/result` : null,
+          status: upstream ? "done" : "processing",
+          phase: upstream ? "finalizing" : "upscaling",
+          progress: upstream ? 100 : 8,
         });
       } catch (error) {
         const message = error instanceof ProviderError ? error.message : "Provider submission failed.";
@@ -84,12 +92,21 @@ export async function POST(request: Request) {
     }
 
     const created = getJob(job.id) ?? job;
-    return NextResponse.json({ job: toEnvelope(created) }, { status: 201 });
+    return NextResponse.json({ job: toEnvelope(created) }, { status: 201, headers: NO_STORE });
   } catch (error) {
     if (error instanceof ValidationError) {
-      return NextResponse.json({ error: error.message }, { status: error.status });
+      return NextResponse.json({ error: error.message }, { status: error.status, headers: NO_STORE });
+    }
+    if (error instanceof JobCapacityError) {
+      return NextResponse.json(
+        { error: error.message },
+        { status: 429, headers: { ...NO_STORE, "retry-after": "5" } },
+      );
     }
     console.error("[api/upscale] unexpected error", error);
-    return NextResponse.json({ error: "Unexpected server error while creating the job." }, { status: 500 });
+    return NextResponse.json(
+      { error: "Unexpected server error while creating the job." },
+      { status: 500, headers: NO_STORE },
+    );
   }
 }

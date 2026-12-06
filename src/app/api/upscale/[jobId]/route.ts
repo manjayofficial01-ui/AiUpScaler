@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
-import { getJob, toEnvelope, updateJob } from "@/lib/server/jobs";
+import { getJob, isTerminal, toEnvelope, updateJob } from "@/lib/server/jobs";
 import { PROVIDERS } from "@/lib/server/providers";
+import { safeResultUrl } from "@/lib/server/url-guard";
 import type { JobStatus } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -22,13 +23,17 @@ async function resolveRemote(jobId: string) {
 
   try {
     const result = await provider.poll(job);
-    if (result.status === "done" && result.resultUrl) {
+    if (result.status === "done") {
+      const upstream = safeResultUrl(result.resultUrl);
+      if (!upstream) {
+        return updateJob(job.id, { status: "error", error: "Provider returned an unusable result URL.", progress: 0 });
+      }
       return updateJob(job.id, {
         status: "done",
         progress: 100,
         phase: "finalizing",
         resultUrl: `/api/upscale/${job.id}/result`,
-        providerState: { ...(job.providerState ?? {}), upstream: result.resultUrl },
+        providerState: { ...(job.providerState ?? {}), upstream },
       });
     }
     if (result.status === "error") {
@@ -57,6 +62,15 @@ export async function PATCH(request: Request, context: { params: Promise<{ jobId
   const job = getJob(jobId);
   if (!job) return NextResponse.json({ error: "Job not found or expired." }, { status: 404 });
 
+  // Only the on-device engine reports its own outcome. Remote jobs are owned
+  // by the server's poll loop, and a finished job is never rewritten.
+  if (job.mode !== "client") {
+    return NextResponse.json({ error: "This job is completed by its provider, not the client." }, { status: 409 });
+  }
+  if (isTerminal(job)) {
+    return NextResponse.json({ error: `Job is already ${job.status}.` }, { status: 409 });
+  }
+
   const body = (await request.json().catch(() => null)) as
     | { status?: JobStatus; durationMs?: number; error?: string }
     | null;
@@ -71,7 +85,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ jobId
     error: body.status === "error" ? (body.error ?? "Processing failed.").slice(0, 400) : null,
   });
 
-  return NextResponse.json({ job: updated ? toEnvelope(updated) : null });
+  return NextResponse.json({ job: updated ? toEnvelope(updated) : null }, { headers: { "cache-control": "no-store" } });
 }
 
 export async function DELETE(_request: Request, context: { params: Promise<{ jobId: string }> }) {
@@ -79,7 +93,7 @@ export async function DELETE(_request: Request, context: { params: Promise<{ job
   const job = getJob(jobId);
   if (!job) return NextResponse.json({ canceled: false, error: "Job not found." }, { status: 404 });
 
-  if (job.status === "done" || job.status === "canceled") {
+  if (isTerminal(job)) {
     return NextResponse.json({ canceled: false, status: job.status });
   }
 

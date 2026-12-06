@@ -47,10 +47,43 @@ function registry(): JobRegistry {
 
 const JOB_TTL_MS = 1000 * 60 * 30;
 
+/**
+ * Registry ceilings. TTL alone does not bound memory: every accepted POST
+ * adds a job, so a burst of requests could grow the map without limit inside
+ * the 30-minute window.
+ */
+export const MAX_JOBS = 500;
+export const MAX_ACTIVE_JOBS = 64;
+
+const TERMINAL: JobStatus[] = ["done", "error", "canceled"];
+
+export class JobCapacityError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "JobCapacityError";
+  }
+}
+
 export function purgeExpiredJobs() {
   const now = Date.now();
   for (const [id, job] of registry().jobs) {
     if (now - job.updatedAt > JOB_TTL_MS) registry().jobs.delete(id);
+  }
+}
+
+function isActive(job: ServerJob) {
+  return !TERMINAL.includes(job.status);
+}
+
+/** Drops the oldest finished jobs until the registry fits under `MAX_JOBS`. */
+function evictFinishedJobs() {
+  const jobs = registry().jobs;
+  if (jobs.size < MAX_JOBS) return;
+
+  const finished = [...jobs.values()].filter((job) => !isActive(job)).sort((a, b) => a.updatedAt - b.updatedAt);
+  for (const job of finished) {
+    if (jobs.size < MAX_JOBS) break;
+    jobs.delete(job.id);
   }
 }
 
@@ -64,6 +97,18 @@ export function createJob(input: {
   status?: JobStatus;
 }): ServerJob {
   purgeExpiredJobs();
+
+  let active = 0;
+  for (const existing of registry().jobs.values()) if (isActive(existing)) active += 1;
+  if (active >= MAX_ACTIVE_JOBS) {
+    throw new JobCapacityError("Too many jobs are in flight. Retry in a moment.");
+  }
+
+  evictFinishedJobs();
+  if (registry().jobs.size >= MAX_JOBS) {
+    throw new JobCapacityError("The job registry is full. Retry in a moment.");
+  }
+
   const now = Date.now();
   const job: ServerJob = {
     id: crypto.randomUUID(),
@@ -97,10 +142,14 @@ export function updateJob(id: string, patch: Partial<ServerJob>): ServerJob | un
   const job = registry().jobs.get(id);
   if (!job) return undefined;
   Object.assign(job, patch, { updatedAt: Date.now() });
-  if ((patch.status === "done" || patch.status === "error" || patch.status === "canceled") && !job.finishedAt) {
+  if (patch.status && TERMINAL.includes(patch.status) && !job.finishedAt) {
     job.finishedAt = Date.now();
   }
   return job;
+}
+
+export function isTerminal(job: ServerJob): boolean {
+  return TERMINAL.includes(job.status);
 }
 
 export function toEnvelope(job: ServerJob): JobEnvelope {

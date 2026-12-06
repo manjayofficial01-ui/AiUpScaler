@@ -1,4 +1,5 @@
 import type { ServerJob } from "../jobs";
+import { safeResultUrl, sameOrigin } from "../url-guard";
 import { ProviderError, requireImage, type ProviderPollResult, type ProviderSubmitInput, type ProviderSubmitResult, type UpscaleProvider } from "./types";
 
 /**
@@ -61,17 +62,26 @@ export const localProvider: UpscaleProvider = {
       id?: string;
     };
 
-    const immediate = payload.image_url || payload.url || payload.data_url;
+    const immediate = safeResultUrl(payload.image_url || payload.url || payload.data_url);
     if (immediate) return { externalId: null, resultUrl: immediate };
     if (payload.status_url) {
+      // The poll URL is fetched with the inference token attached, so it has to
+      // stay on the configured endpoint's origin.
+      if (!sameOrigin(payload.status_url, endpoint)) {
+        throw new ProviderError("Local inference returned a status URL on a different origin.");
+      }
       return { externalId: payload.id ?? "local", providerState: { statusUrl: payload.status_url } };
     }
     throw new ProviderError("Local inference returned an unexpected payload.");
   },
 
   async poll(job: ServerJob): Promise<ProviderPollResult> {
+    const endpoint = process.env.LOCAL_INFERENCE_URL?.trim();
     const statusUrl = job.providerState?.statusUrl;
     if (!statusUrl) return { status: "processing", progress: 50 };
+    if (!endpoint || !sameOrigin(statusUrl, endpoint)) {
+      return { status: "error", error: "Local inference status URL is no longer trusted." };
+    }
     const headers: Record<string, string> = {};
     const token = process.env.LOCAL_INFERENCE_TOKEN?.trim();
     if (token) headers.Authorization = `Bearer ${token}`;
@@ -85,7 +95,7 @@ export const localProvider: UpscaleProvider = {
       status?: string;
       error?: string;
     };
-    const url = payload.image_url || payload.url || payload.data_url;
+    const url = safeResultUrl(payload.image_url || payload.url || payload.data_url);
     if (url) return { status: "done", resultUrl: url, progress: 100 };
     if (payload.status === "failed") return { status: "error", error: payload.error ?? "Local inference failed." };
     return { status: "processing", progress: 60 };

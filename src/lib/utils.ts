@@ -46,13 +46,19 @@ export function wait(ms: number) {
   return new Promise<void>((resolve) => setTimeout(resolve, ms));
 }
 
-/** Yield to the browser so progress paint + input stay responsive. */
+/**
+ * Yield so progress paint + input stay responsive.
+ *
+ * requestAnimationFrame is paused entirely for hidden tabs in Chromium, which
+ * would freeze the render pipeline mid-job whenever the user switches away —
+ * so degrade to a timer when the document is hidden.
+ */
 export function nextFrame() {
   return new Promise<void>((resolve) => {
-    if (typeof requestAnimationFrame === "function") {
+    if (typeof requestAnimationFrame === "function" && !document.hidden) {
       requestAnimationFrame(() => resolve());
     } else {
-      setTimeout(resolve, 0);
+      setTimeout(resolve, 16);
     }
   });
 }

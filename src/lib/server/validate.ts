@@ -1,9 +1,13 @@
-import { defaultSettings } from "@/lib/presets";
-import type { CropRect, EngineMode, Settings, TargetMode, UpscaleRequest } from "@/lib/types";
+import { defaultSettings, PRESETS } from "@/lib/presets";
+import { MAX_SOURCE_PIXELS, MAX_UPLOAD_CHARS, isAllowedMime } from "@/lib/limits";
+import type { CropRect, EngineMode, PresetId, Settings, TargetMode, UpscaleRequest } from "@/lib/types";
 import { MAX_OUTPUT_EDGE, MAX_OUTPUT_PIXELS } from "@/lib/resolution";
 
 const TARGET_MODES: TargetMode[] = ["4k", "2x", "4x", "8x", "custom"];
 const ENGINES: EngineMode[] = ["faithful", "creative"];
+const PRESET_IDS = PRESETS.map((preset) => preset.id) as PresetId[];
+
+const DATA_URL = /^data:(image\/[a-z0-9.+-]+);base64,/i;
 
 function num(value: unknown, fallback: number, min = 0, max = 100) {
   const parsed = typeof value === "number" ? value : Number(value);
@@ -21,12 +25,12 @@ export interface NormalizedRequest {
 }
 
 export class ValidationError extends Error {
-  constructor(
-    message: string,
-    readonly status = 400,
-  ) {
+  readonly status: number;
+
+  constructor(message: string, status = 400) {
     super(message);
     this.name = "ValidationError";
+    this.status = status;
   }
 }
 
@@ -37,11 +41,15 @@ function normalizeCrop(value: unknown): CropRect | null {
   if (values.some((entry) => !Number.isFinite(entry))) return null;
   const [x, y, w, h] = values;
   if (w <= 0.02 || h <= 0.02) return null;
+  const left = Math.min(1, Math.max(0, x));
+  const top = Math.min(1, Math.max(0, y));
+  // Keep the region inside the frame: the renderer and `cropDimensions` both
+  // assume `x + w <= 1`, otherwise the source rect runs past the bitmap.
   return {
-    x: Math.min(1, Math.max(0, x)),
-    y: Math.min(1, Math.max(0, y)),
-    w: Math.min(1, Math.max(0.02, w)),
-    h: Math.min(1, Math.max(0.02, h)),
+    x: left,
+    y: top,
+    w: Math.min(1 - left, Math.max(0.02, w)),
+    h: Math.min(1 - top, Math.max(0.02, h)),
   };
 }
 
@@ -56,7 +64,7 @@ export function normalizeRequest(body: unknown): NormalizedRequest {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width < 8 || height < 8) {
     throw new ValidationError("Source dimensions are invalid.");
   }
-  if (width * height > 80_000_000) {
+  if (width * height > MAX_SOURCE_PIXELS) {
     throw new ValidationError("Source image is larger than 80 megapixels.");
   }
 
@@ -88,10 +96,25 @@ export function normalizeRequest(body: unknown): NormalizedRequest {
     prompt: typeof incoming.prompt === "string" ? incoming.prompt.slice(0, 600) : "",
     faceRecovery: Boolean(incoming.faceRecovery),
     faceStrength: Math.round(num(incoming.faceStrength, defaults.faceStrength)),
-    preset: incoming.preset ?? defaults.preset,
+    preset: PRESET_IDS.includes(incoming.preset as PresetId) ? (incoming.preset as PresetId) : defaults.preset,
   };
 
-  const upload = typeof payload.upload === "string" && payload.upload.startsWith("data:image/") ? payload.upload : null;
+  let upload: string | null = null;
+  let uploadMime: string | null = null;
+  if (typeof payload.upload === "string" && payload.upload) {
+    const match = DATA_URL.exec(payload.upload);
+    if (!match) throw new ValidationError("Upload must be a base64 image data URL.");
+    if (payload.upload.length > MAX_UPLOAD_CHARS) {
+      throw new ValidationError("Uploaded image is larger than 25MB.", 413);
+    }
+    upload = payload.upload;
+    uploadMime = match[1].toLowerCase();
+  }
+
+  // The data URL is authoritative when present; otherwise fall back to the
+  // declared type and never forward a type outside the supported set.
+  const declaredMime = isAllowedMime(source.mime) ? source.mime : "image/png";
+  const mime = uploadMime && isAllowedMime(uploadMime) ? uploadMime : declaredMime;
 
   return {
     engine,
@@ -99,7 +122,7 @@ export function normalizeRequest(body: unknown): NormalizedRequest {
     crop: normalizeCrop(payload.crop),
     source: {
       name: typeof source.name === "string" ? source.name.slice(0, 200) : "image",
-      mime: typeof source.mime === "string" ? source.mime : "image/png",
+      mime,
       width,
       height,
     },

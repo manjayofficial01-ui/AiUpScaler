@@ -23,6 +23,10 @@ function outputUrl(prediction: ReplicatePrediction): string | null {
   return null;
 }
 
+function predictionPath(externalId: string) {
+  return encodeURIComponent(externalId);
+}
+
 /**
  * Replicate adapter.
  *  · Faithful → nightmareai/real-esrgan (structure-preserving ESRGAN)
@@ -89,7 +93,7 @@ export const replicateProvider: UpscaleProvider = {
 
   async poll(job: ServerJob): Promise<ProviderPollResult> {
     if (!job.externalId) return { status: "error", error: "Missing Replicate prediction id." };
-    const response = await fetch(`${API}/predictions/${job.externalId}`, {
+    const response = await fetch(`${API}/predictions/${predictionPath(job.externalId)}`, {
       headers: { Authorization: `Bearer ${token()}` },
       cache: "no-store",
     });
@@ -114,7 +118,7 @@ export const replicateProvider: UpscaleProvider = {
 
   async cancel(job: ServerJob) {
     if (!job.externalId) return;
-    await fetch(`${API}/predictions/${job.externalId}/cancel`, {
+    await fetch(`${API}/predictions/${predictionPath(job.externalId)}/cancel`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token()}` },
     }).catch(() => undefined);

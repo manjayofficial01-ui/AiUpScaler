@@ -6,8 +6,8 @@ generative engines, a batch queue and 300 DPI print export.
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run typecheck
-npm run build
+npm run verify     # typecheck + unit tests + build
+npm run smoke      # API contract checks against a running server (add --heavy for the 413 path)
 ```
 
 No API keys are needed. With no credentials configured, Lumina runs its **demo engine**, which

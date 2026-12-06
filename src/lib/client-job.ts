@@ -158,6 +158,7 @@ export async function startUpscale(imageId: string) {
   controllers.set(imageId, controller);
   const started = performance.now();
   let jobId: string | null = null;
+  let jobMode: JobEnvelope["mode"] | null = null;
 
   const patch = (next: Partial<ImageItem>) => useStudio.getState().patchImage(imageId, next);
   patch({
@@ -221,6 +222,7 @@ export async function startUpscale(imageId: string) {
 
     const { job } = (await response.json()) as { job: JobEnvelope };
     jobId = job.id;
+    jobMode = job.mode;
     patch({ jobId: job.id, provider: job.provider, progress: Math.max(1, job.progress) });
 
     if (job.mode === "remote") {
@@ -232,7 +234,9 @@ export async function startUpscale(imageId: string) {
     const durationMs = Math.round(performance.now() - started);
     patch({ durationMs });
 
-    if (jobId) {
+    // Only on-device jobs report their own outcome; remote jobs are settled by
+    // the server's poll loop.
+    if (jobId && jobMode === "client") {
       void fetch(`/api/upscale/${jobId}`, {
         method: "PATCH",
         headers: { "content-type": "application/json" },
@@ -258,7 +262,7 @@ export async function startUpscale(imageId: string) {
       const message = error instanceof Error ? error.message : "Upscaling failed.";
       patch({ status: "error", phase: null, error: message, progress: 0 });
       toast({ variant: "error", title: "Upscale failed", description: message });
-      if (jobId) {
+      if (jobId && jobMode === "client") {
         void fetch(`/api/upscale/${jobId}`, {
           method: "PATCH",
           headers: { "content-type": "application/json" },

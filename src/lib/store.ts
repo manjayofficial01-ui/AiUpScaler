@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { ALLOWED_MIME, MAX_FILE_BYTES, MAX_IMAGES } from "./limits";
 import { centeredCrop } from "./resolution";
 import { cloneSettings, defaultSettings, PRESET_MAP } from "./presets";
 import { toast } from "./toast";
@@ -15,9 +16,7 @@ import type {
   ViewMode,
 } from "./types";
 
-export const MAX_FILE_BYTES = 25 * 1024 * 1024;
-export const MAX_IMAGES = 24;
-export const ALLOWED_MIME = ["image/png", "image/jpeg", "image/webp", "image/avif"];
+export { ALLOWED_MIME, MAX_FILE_BYTES, MAX_IMAGES };
 
 interface ViewState {
   viewMode: ViewMode;
@@ -111,7 +110,7 @@ async function readDimensions(file: File): Promise<{ width: number; height: numb
 }
 
 function isAcceptable(file: File) {
-  if (ALLOWED_MIME.includes(file.type)) return true;
+  if ((ALLOWED_MIME as readonly string[]).includes(file.type)) return true;
   return /\.(png|jpe?g|webp|avif)$/i.test(file.name);
 }
 
