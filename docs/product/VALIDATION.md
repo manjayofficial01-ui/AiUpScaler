@@ -33,6 +33,23 @@ Baseline revision: `29c392a` (main). Candidate: working tree of the feature bran
 - Fal queue URLs restricted to `*.fal.run` (polled with the API key attached); local inference status URLs restricted to the configured endpoint's origin.
 - Replicate prediction ids URL-encoded in poll/cancel paths.
 
+## UI/UX accessibility pass (v1.1.0, audit fixes)
+
+Follow-up to the 2026-12-06 audit (same day). All fixes re-verified with the same probes:
+
+| Finding | Fix | Verification |
+|---|---|---|
+| zinc-600 micro-labels 2.47–2.60:1 | token override → `#7b7b84` | `measured`: 4.56:1 worst-case on ink-850; live computed color confirmed |
+| zinc-500 hints 4.16:1 | token override → `#82828b` | `measured`: 5.02:1 worst-case |
+| Export CTA clipped at 320px (38/101 visible) | icon-only Export + label below 640px; batch-name block + 4K chip hidden below 380px | `measured`: iframe probe — zero clipped interactive elements at 320/390/768 |
+| AI checkbox 14×14 (SC 2.5.8) | 24×24 with aria-label | `measured`: DOM rect 24px |
+| Slider focus ring ~1.9:1 | alpha 0.22 → 0.55 | `inferred` from blend math; full accent passes 3.76:1 |
+| WCAG 2.1.4 single-char shortcuts | ToolRail toggle (aria-pressed), keyboard guard bypasses when disabled; ⌘E (modified) always available | `measured`: toggle present in loaded state; guard is code-level |
+| No `<main>` landmark; close button 24×24; unlabeled filter input | `<main>` wrapper; 28px close; aria-label added | `measured` |
+| Input/panel borders 1.3–1.6:1 | **Deliberate exception, documented**: raising borders to 3:1 on near-black surfaces would require ~#6f6f6f borders. Fields are identified by persistent labels (SC 3.3.2 pattern) + passing focus indicator; borders are decorative. Revisit if a field ever loses its visible label. | rationale recorded |
+
+`npm run verify` green after changes (52 tests + typecheck + build).
+
 ## Known limits / not verified
 
 - Live hosted AI calls (OpenRouter/OpenAI/Gemini with a real key) were **not** exercised: that would spend the user's credits without explicit authorization. All AI behavior is verified against a local mock of the OpenAI protocol (`npm run smoke:ai`).

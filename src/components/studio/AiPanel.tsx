@@ -219,7 +219,8 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
             type="checkbox"
             checked={preferredProvider === "openai-compat"}
             onChange={(event) => setPreferredProvider(event.target.checked ? "openai-compat" : "auto")}
-            className="h-3.5 w-3.5 accent-lime-400"
+            aria-label="Use this provider for upscale jobs"
+            className="h-6 w-6 accent-lime-400"
           />
         </label>
 
@@ -275,6 +276,7 @@ function ModelPicker({
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           placeholder="filter models…"
+          aria-label="Filter models"
           className="flex-1 rounded border border-line bg-ink-900 px-2 py-1 font-mono text-[10px] text-zinc-200 outline-none focus:border-accent/40"
         />
         <button type="button" onClick={onDone} className="text-[10px] text-zinc-500 hover:text-zinc-300">

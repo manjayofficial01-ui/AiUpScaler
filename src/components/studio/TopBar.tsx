@@ -40,7 +40,7 @@ export function TopBar() {
         <div className="leading-none">
           <div className="flex items-center gap-1.5">
             <span className="text-[12px] font-semibold tracking-[0.14em] text-zinc-100">{APP_NAME_SHORT}</span>
-            <span className="rounded-[3px] bg-accent px-1 py-[1px] text-[8px] font-bold tracking-wider text-ink-950">
+            <span className="rounded-[3px] bg-accent px-1 py-[1px] text-[8px] font-bold tracking-wider text-ink-950 max-[379px]:hidden">
               4K
             </span>
             <span
@@ -56,7 +56,7 @@ export function TopBar() {
 
       <div className="mx-1 hidden h-7 w-px bg-line sm:block" />
 
-      <div className="flex min-w-0 flex-col">
+      <div className="flex min-w-0 flex-col max-[379px]:hidden">
         <span className="truncate text-[12px] font-medium text-zinc-200">
           {image?.name ?? "Untitled batch"}
         </span>

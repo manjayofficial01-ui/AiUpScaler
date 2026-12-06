@@ -105,10 +105,10 @@
   }
 }
 
-/* Radix slider focus polish */
+/* Radix slider focus polish — ring at 55% alpha clears the 3:1 indicator threshold */
 [data-radix-slider-thumb]:focus-visible {
   outline: none;
-  box-shadow: 0 0 0 4px rgba(198, 247, 90, 0.22);
+  box-shadow: 0 0 0 4px rgba(198, 247, 90, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {

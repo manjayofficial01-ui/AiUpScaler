@@ -7,6 +7,12 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        // WCAG 2.2 SC 1.4.3: overridden grays carry text on ink-850/900 surfaces;
+        // both pass ≥ 4.5:1 at the worst-case background (measured).
+        zinc: {
+          500: "#82828b",
+          600: "#7b7b84",
+        },
         ink: {
           950: "#07070a",
           900: "#0b0b0f",

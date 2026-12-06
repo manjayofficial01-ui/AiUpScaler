@@ -29,6 +29,7 @@ interface ViewState {
   showFaces: boolean;
   panTool: boolean;
   cropTool: boolean;
+  shortcutsEnabled: boolean;
   filmstripOpen: boolean;
   exportOpen: boolean;
   inspectorOpen: boolean;
@@ -150,6 +151,7 @@ export const useStudio = create<StudioState>((set, get) => ({
   showFaces: false,
   panTool: false,
   cropTool: false,
+  shortcutsEnabled: true,
   filmstripOpen: true,
   exportOpen: false,
   inspectorOpen: false,

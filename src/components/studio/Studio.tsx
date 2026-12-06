@@ -84,6 +84,9 @@ export default function Studio() {
       }
       if (meta) return;
 
+      // WCAG 2.1.4: single-character shortcuts must be disableable.
+      if (!state.shortcutsEnabled) return;
+
       switch (event.key) {
         case " ":
           event.preventDefault();
@@ -162,10 +165,10 @@ export default function Studio() {
     <TooltipProvider delayDuration={260} skipDelayDuration={200}>
       <div className="flex h-dvh flex-col overflow-hidden bg-ink-950">
         <TopBar />
-        <div className="relative flex min-h-0 flex-1">
+        <main className="relative flex min-h-0 flex-1">
           <Viewport />
           <InspectorPanel />
-        </div>
+        </main>
         <Filmstrip />
         <Toaster />
 

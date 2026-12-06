@@ -55,7 +55,7 @@ function PanelClose({ onClose }: { onClose: () => void }) {
       type="button"
       onClick={onClose}
       aria-label="Close inspector"
-      className="absolute right-2 top-2 z-10 rounded-md p-1 text-zinc-500 transition-colors hover:bg-white/5 hover:text-zinc-200 lg:hidden"
+      className="absolute right-2 top-2 z-10 rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-white/5 hover:text-zinc-200 lg:hidden"
     >
       <X className="h-4 w-4" />
     </button>

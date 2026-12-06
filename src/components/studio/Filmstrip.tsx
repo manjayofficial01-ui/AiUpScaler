@@ -158,13 +158,13 @@ export function Filmstrip() {
 
         <div className="ml-auto flex items-center gap-1.5">
           {zipLabel ? <span className="font-mono text-[9px] text-accent">{zipLabel}</span> : null}
-          <Button size="sm" variant="ghost" onClick={() => void runBatch()} disabled={!images.length || busy}>
+          <Button size="sm" variant="ghost" aria-label="Process all queued images" onClick={() => void runBatch()} disabled={!images.length || busy}>
             {busy ? <LoaderCircle className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}
-            Process all
+            <span className="hidden sm:inline">Process all</span>
           </Button>
-          <Button size="sm" variant="secondary" onClick={() => void downloadZip()} disabled={!done || busy}>
+          <Button size="sm" variant="secondary" aria-label="Download upscaled images as ZIP" onClick={() => void downloadZip()} disabled={!done || busy}>
             <Archive className="h-3 w-3" />
-            Download ZIP
+            <span className="hidden sm:inline">Download ZIP</span>
           </Button>
           <Button
             size="icon-sm"

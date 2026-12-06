@@ -121,7 +121,8 @@ export function ExportMenu() {
         className="gap-1.5 pr-2.5"
       >
         <Download className="h-3.5 w-3.5" />
-        Export
+        {/* Icon-only below sm so the primary action survives the 320px reflow width */}
+        <span className="hidden sm:inline">Export</span>
         <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
         <kbd className="ml-0.5 hidden rounded border border-ink-950/25 px-1 font-mono text-[9px] text-ink-950/60 xl:inline">
           ⌘E

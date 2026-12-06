@@ -1,6 +1,6 @@
 "use client";
 
-import { Columns2, Crop, Hand, Maximize, RotateCcw, ScanFace, Square, type LucideIcon } from "lucide-react";
+import { Columns2, Crop, Hand, Keyboard, KeyboardOff, Maximize, RotateCcw, ScanFace, Square, type LucideIcon } from "lucide-react";
 import { useActiveImage, useStudio } from "@/lib/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ export function ToolRail() {
   const panTool = useStudio((state) => state.panTool);
   const showFaces = useStudio((state) => state.showFaces);
   const cropTool = useStudio((state) => state.cropTool);
+  const shortcutsEnabled = useStudio((state) => state.shortcutsEnabled);
   const setView = useStudio((state) => state.setView);
   const zoomTo = useStudio((state) => state.zoomTo);
   const disabled = !image;
@@ -146,6 +147,18 @@ export function ToolRail() {
             className="h-8 w-8 text-zinc-500"
           >
             <RotateCcw className="h-[14px] w-[14px]" />
+          </Button>
+        </Hint>
+        <Hint label={shortcutsEnabled ? "Disable keyboard shortcuts" : "Enable keyboard shortcuts"}>
+          <Button
+            size="icon-sm"
+            variant="ghost"
+            aria-label={shortcutsEnabled ? "Disable keyboard shortcuts" : "Enable keyboard shortcuts"}
+            aria-pressed={shortcutsEnabled}
+            onClick={() => setView({ shortcutsEnabled: !shortcutsEnabled })}
+            className="h-8 w-8 text-zinc-500"
+          >
+            {shortcutsEnabled ? <Keyboard className="h-[14px] w-[14px]" /> : <KeyboardOff className="h-[14px] w-[14px]" />}
           </Button>
         </Hint>
       </div>
