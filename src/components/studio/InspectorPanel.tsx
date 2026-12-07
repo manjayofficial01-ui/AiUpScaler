@@ -39,11 +39,16 @@ function even(value: number) {
   return rounded % 2 === 0 ? rounded : rounded + 1;
 }
 
-/** Docked on desktop, an off-canvas drawer below `lg`. */
+/** Docked on desktop, a full-height off-canvas drawer below `lg`.
+ *
+ * The drawer is fixed to the viewport (not the `main` box) so it always
+ * covers the filmstrip on mobile — its own scroll area can never slide
+ * under the batch bar, and no page-level scroll can displace it.
+ */
 function panelClassName(open: boolean) {
   return cn(
-    "z-40 flex w-[348px] shrink-0 flex-col border-l border-line bg-ink-900/95 backdrop-blur-xl",
-    "max-lg:absolute max-lg:inset-y-0 max-lg:right-0 max-lg:shadow-panel max-lg:transition-transform max-lg:duration-300",
+    "z-40 flex w-[348px] max-w-[92vw] shrink-0 flex-col border-l border-line bg-ink-900/95 backdrop-blur-xl",
+    "max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:shadow-panel max-lg:transition-transform max-lg:duration-300",
     open ? "max-lg:translate-x-0" : "max-lg:translate-x-full",
     "lg:static lg:translate-x-0",
   );

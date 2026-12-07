@@ -10,6 +10,11 @@
   html,
   body {
     height: 100%;
+    /* The studio is a fixed-viewport app (pan/zoom canvas, docked panels).
+       Lock the document: on mobile, dynamic browser UI + input focus must
+       never scroll the page itself — inner panels scroll instead. */
+    overflow: hidden;
+    overscroll-behavior: none;
   }
 
   body {
