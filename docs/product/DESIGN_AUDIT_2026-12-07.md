@@ -246,3 +246,12 @@ Implementation was limited to source files in this project and the audit harness
 2. **Functional, outside this design audit:** capture still logs `400 Bad Request` / `502 Bad Gateway` and `upscaleTimeout: true`; the demo upscale did not finish. This needs a provider-config/debug pass before any release claim.
 3. **Untested:** full keyboard traversal of the portalled menu and model picker, screen-reader names/roles, CVD simulation, and 200% text-only zoom (prior probe used page scale only). No WCAG conformance is certified.
 4. **Visual caveat:** the mobile tool rail is now 56 px wide to accommodate 44 px targets; verify on very short viewports that its full height remains reachable.
+
+---
+
+## 12. Post-Release UI Fix — v1.3.1
+
+- **Idle inspector is now scrollable.** Added a `min-h-0 flex-1 overflow-y-auto` body and moved the AI provider/Engines content inside it. At 568×870 the panel has `scrollHeight 1053 / clientHeight 870`; at 390×844 it has `scrollHeight 1055 / clientHeight 844`. The Engines block is reachable at the bottom.
+- **AI provider presets are a dropdown.** Replaced the nine-button grid with a 44 px native select (`OpenAI`, `Google Gemini`, `OpenRouter`, `Groq`, `Together AI`, `Ollama`, `LM Studio`, `vLLM`, `Custom`). Selecting `OpenAI` updated the Base URL to `https://api.openai.com/v1`.
+- **Provider toggle is a switch.** Replaced the 44×44 native checkbox with the shared 80×44 switch for a clearer on/off affordance.
+- **Verification:** zero targets below 44×44 px at 568/390/1440, no horizontal overflow, header shows `v1.3.1`.

@@ -47,7 +47,7 @@ function even(value: number) {
  */
 function panelClassName(open: boolean) {
   return cn(
-    "z-40 flex w-[384px] max-w-[92vw] shrink-0 flex-col border-l border-line bg-ink-900/95 backdrop-blur-xl",
+    "z-40 flex min-h-0 w-[384px] max-w-[92vw] shrink-0 flex-col border-l border-line bg-ink-900/95 backdrop-blur-xl",
     "max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:shadow-panel max-lg:transition-transform max-lg:duration-300",
     open ? "max-lg:translate-x-0" : "max-lg:translate-x-full",
     "lg:static lg:translate-x-0",
@@ -87,26 +87,28 @@ export function InspectorPanel() {
     return (
       <aside className={panelClassName(inspectorOpen)}>
         <PanelClose onClose={() => setView({ inspectorOpen: false })} />
-        <div className="flex flex-1 flex-col items-center justify-center gap-3 px-8 text-center">
-          <div className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-ink-850 text-zinc-500">
-            <SlidersHorizontal className="h-4 w-4" />
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-10 pt-4">
+          <div className="flex min-h-[240px] flex-col items-center justify-center gap-3 px-4 text-center">
+            <div className="grid h-11 w-11 place-items-center rounded-xl border border-line bg-ink-850 text-zinc-500">
+              <SlidersHorizontal className="h-4 w-4" />
+            </div>
+            <p className="text-[13px] font-medium text-zinc-200">Inspector idle</p>
+            <p className="max-w-[250px] text-[12px] leading-relaxed text-zinc-400">
+              Drop a frame onto the canvas to unlock presets, engine modes, resolution targets and face recovery.
+            </p>
           </div>
-          <p className="text-[12px] font-medium text-zinc-300">Inspector idle</p>
-          <p className="max-w-[230px] text-[12px] leading-relaxed text-zinc-500">
-            Drop a frame onto the canvas to unlock presets, engine modes, resolution targets and face recovery.
-          </p>
-        </div>
-        <div className="border-t border-line p-4">
-          <AiPanel hasImage={false} />
-          <div className="mt-3 rounded-lg border border-line-soft bg-ink-850/60 p-3">
-            <p className="text-[12px] uppercase tracking-[0.16em] text-zinc-600">Engines</p>
-            <div className="mt-2 space-y-2 text-[12px] text-zinc-500">
-              <p className="flex items-center gap-2">
-                <ShieldCheck className="h-3 w-3 text-accent" /> Faithful — structure, text and faces preserved
-              </p>
-              <p className="flex items-center gap-2">
-                <WandSparkles className="h-3 w-3 text-creative" /> Creative — generative micro-detail synthesis
-              </p>
+          <div className="mt-6 border-t border-line pt-6">
+            <AiPanel hasImage={false} />
+            <div className="mt-4 rounded-lg bg-ink-850/50 p-3">
+              <p className="text-[11px] uppercase tracking-[0.16em] text-zinc-500">Engines</p>
+              <div className="mt-2 space-y-2 text-[12px] text-zinc-400">
+                <p className="flex items-center gap-2">
+                  <ShieldCheck className="h-3 w-3 text-accent" /> Faithful — structure, text and faces preserved
+                </p>
+                <p className="flex items-center gap-2">
+                  <WandSparkles className="h-3 w-3 text-creative" /> Creative — generative micro-detail synthesis
+                </p>
+              </div>
             </div>
           </div>
         </div>

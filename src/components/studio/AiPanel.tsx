@@ -1,6 +1,6 @@
 "use client";
 
-import { Brain, LoaderCircle, RefreshCw, Save, Sparkles, WandSparkles } from "lucide-react";
+import { Brain, ChevronDown, LoaderCircle, RefreshCw, Save, Sparkles, WandSparkles } from "lucide-react";
 import { useEffect, useState } from "react";
 import { analyzeActiveImage, fetchModelOptions, saveAiConfig } from "@/lib/client-ai";
 import { useActiveImage, useStudio } from "@/lib/store";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Chip } from "@/components/ui/control";
 import { Section } from "@/components/ui/section";
+import { Switch } from "@/components/ui/switch";
 
 /**
  * AI provider panel: OpenAI-compatible endpoint configuration (preset, base
@@ -124,25 +125,26 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
       hint="OpenAI-compatible"
     >
       <div className="space-y-2">
-        <div className="grid grid-cols-2 gap-2">
-          {aiPresets.map((entry) => (
-            <button
-              key={entry.id}
-              type="button"
-              onClick={() => applyPreset(entry.id)}
-              title={entry.detail}
-              className={cn(
-                "min-h-11 rounded-lg border px-2 py-2 text-left text-[12px] font-medium transition-all",
-                entry.id === "custom" && "col-span-2",
-                preset === entry.id
-                  ? "border-accent/45 bg-accent/[0.08] text-accent"
-                  : "border-line bg-ink-850/60 text-zinc-400 hover:border-line-strong hover:text-zinc-200",
-              )}
+        <Field label="Provider">
+          <div className="relative">
+            <select
+              value={preset}
+              onChange={(event) => applyPreset(event.target.value)}
+              aria-label="AI provider"
+              className="h-11 w-full appearance-none rounded-lg border border-line bg-ink-950/60 px-3 pr-10 text-[14px] text-zinc-100 outline-none transition-colors focus:border-accent/60"
             >
-              {entry.label}
-            </button>
-          ))}
-        </div>
+              {aiPresets.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          </div>
+          {selectedPreset?.detail ? (
+            <p className="mt-2 line-clamp-2 text-[11px] leading-snug text-zinc-500">{selectedPreset.detail}</p>
+          ) : null}
+        </Field>
 
         <Field label="Base URL">
           <input
@@ -211,19 +213,17 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
           </Button>
         </div>
 
-        <label className="flex items-center justify-between rounded-lg border border-line bg-ink-950/50 px-3 py-2">
-          <span className="text-[12px] text-zinc-400">
+        <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-ink-950/40 px-3 py-2">
+          <span className="text-[12px] text-zinc-300">
             Use this provider for upscale jobs
-            <span className="block text-[12px] text-zinc-600">Off = studio auto-select (demo unless configured)</span>
+            <span className="block text-[12px] text-zinc-500">Off = studio auto-select (demo unless configured)</span>
           </span>
-          <input
-            type="checkbox"
+          <Switch
             checked={preferredProvider === "openai-compat"}
-            onChange={(event) => setPreferredProvider(event.target.checked ? "openai-compat" : "auto")}
+            onCheckedChange={(checked) => setPreferredProvider(checked ? "openai-compat" : "auto")}
             aria-label="Use this provider for upscale jobs"
-            className="h-11 w-11 shrink-0 accent-lime-400"
           />
-        </label>
+        </div>
 
         <p className="flex items-start gap-1 text-[12px] leading-snug text-zinc-600">
           <WandSparkles className="mt-1 h-3 w-3 shrink-0" />

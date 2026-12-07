@@ -9,7 +9,7 @@
 export const APP_NAME = "Ai_UpScaler";
 export const APP_NAME_SHORT = "AI_UPSCALER";
 export const APP_TAGLINE = "Upscale studio";
-export const APP_VERSION = "1.3.0";
+export const APP_VERSION = "1.3.1";
 /** Date of this build, shown as a tooltip on the version chip. */
 export const APP_BUILD_DATE = "2026-12-07";
 
