@@ -1,9 +1,9 @@
 import type { CropRect, ResolutionPlan, Settings, TargetConfig, TargetMode } from "./types";
 
-/** Hard ceiling for a single output edge (browser canvas + codec safety). */
-export const MAX_OUTPUT_EDGE = 8192;
-/** Browser memory ceiling for the on-device engine. */
-export const MAX_OUTPUT_PIXELS = 40_000_000;
+/** Hard ceiling for a single output edge (browser canvas safety). */
+export const MAX_OUTPUT_EDGE = 16384;
+/** Browser memory ceiling — enforced by graceful clamping, never rejection. */
+export const MAX_OUTPUT_PIXELS = 120_000_000;
 export const FOUR_K_EDGE = 3840;
 
 export const TARGET_LABELS: Record<TargetMode, string> = {

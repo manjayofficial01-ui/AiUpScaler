@@ -1,4 +1,4 @@
-import { MAX_UPLOAD_CHARS } from "@/lib/limits";
+import { uploadCharLimit } from "@/lib/limits";
 
 /**
  * OpenAI-compatible AI configuration, shared by the browser, the route
@@ -182,7 +182,7 @@ export function isLocalEndpoint(baseUrl: string): boolean {
 
 /** Guard for image payloads sent to chat/edits endpoints. */
 export function assertImagePayload(dataUrl: string) {
-  if (!dataUrl.startsWith("data:image/") || dataUrl.length > MAX_UPLOAD_CHARS) {
-    throw new AiConfigError("A base64 image data URL under 25MB is required.");
+  if (!dataUrl.startsWith("data:image/") || dataUrl.length > uploadCharLimit()) {
+    throw new AiConfigError("A base64 image data URL within the server upload guard is required.");
   }
 }

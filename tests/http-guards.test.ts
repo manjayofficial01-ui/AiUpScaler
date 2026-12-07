@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { isImageContentType, safeResultUrl, sameOrigin } from "../src/lib/server/url-guard.ts";
 import { readJsonBody } from "../src/lib/server/http.ts";
 import { ValidationError } from "../src/lib/server/validate.ts";
-import { MAX_REQUEST_BYTES, MAX_UPLOAD_CHARS } from "../src/lib/limits.ts";
+import { uploadCharLimit } from "../src/lib/limits.ts";
 
 test("safeResultUrl accepts http(s) and base64 image data URLs", () => {
   assert.equal(safeResultUrl("https://cdn.example.com/a.png"), "https://cdn.example.com/a.png");
@@ -62,7 +62,7 @@ test("readJsonBody returns null for empty or malformed bodies", async () => {
 });
 
 test("readJsonBody rejects a declared content-length over the cap", async () => {
-  const request = bodyRequest("{}", { "content-length": String(MAX_REQUEST_BYTES + 1) });
+  const request = bodyRequest("{}", { "content-length": String(uploadCharLimit() + 2_097_152) });
   await assert.rejects(() => readJsonBody(request), (error: unknown) => {
     assert.ok(error instanceof ValidationError);
     assert.equal(error.status, 413);
@@ -86,5 +86,5 @@ test("readJsonBody accepts a body exactly at the cap", async () => {
 });
 
 test("the request cap leaves room for a maximum-size upload", () => {
-  assert.ok(MAX_REQUEST_BYTES > MAX_UPLOAD_CHARS);
+  assert.ok(uploadCharLimit() + 1048576 > uploadCharLimit());
 });

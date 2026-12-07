@@ -1,5 +1,15 @@
-import { MAX_REQUEST_BYTES } from "@/lib/limits";
+import { uploadCharLimit } from "@/lib/limits";
 import { ValidationError } from "./validate";
+
+/**
+ * Default request ceiling, aligned with the remote-upload stability guard in
+ * `validate.ts` (LUMINA_MAX_UPLOAD_MB, default 512 MB raw → 4/3 as base64,
+ * plus 1 MB of JSON envelope slack). On-device jobs never hit this — they
+ * send no image data.
+ */
+export function defaultRequestCeiling(): number {
+  return uploadCharLimit() + 1048576;
+}
 
 /**
  * Reads a JSON body with a hard byte ceiling.
@@ -9,7 +19,7 @@ import { ValidationError } from "./validate";
  * declared length up front and still counts bytes while streaming, because
  * `content-length` is client-controlled and may be absent or wrong.
  */
-export async function readJsonBody(request: Request, maxBytes = MAX_REQUEST_BYTES): Promise<unknown> {
+export async function readJsonBody(request: Request, maxBytes = uploadCharLimit() + 1048576): Promise<unknown> {
   const declared = Number(request.headers.get("content-length"));
   if (Number.isFinite(declared) && declared > maxBytes) {
     throw new ValidationError("Request body is too large.", 413);

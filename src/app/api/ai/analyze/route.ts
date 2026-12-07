@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { MAX_UPLOAD_CHARS, isAllowedMime } from "@/lib/limits";
+import { isAllowedMime, uploadCharLimit } from "@/lib/limits";
 import { defaultSettings, PRESETS } from "@/lib/presets";
 import type { EngineMode, PresetId, Settings } from "@/lib/types";
 import { chatCompletion, type ChatMessage } from "@/lib/server/providers/openai-compat";
@@ -83,8 +83,8 @@ export async function POST(request: Request) {
       | null;
 
     const image = body?.image;
-    if (!image || !image.startsWith("data:image/") || image.length > MAX_UPLOAD_CHARS) {
-      return NextResponse.json({ error: "A base64 image data URL under 25MB is required." }, { status: 400, headers: NO_STORE });
+    if (!image || !image.startsWith("data:image/") || image.length > uploadCharLimit()) {
+      return NextResponse.json({ error: "A base64 image data URL within the server upload guard is required." }, { status: 400, headers: NO_STORE });
     }
 
     const mime = image.slice(5, image.indexOf(";"));

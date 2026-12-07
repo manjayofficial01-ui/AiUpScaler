@@ -25,7 +25,7 @@ const POLL_INTERVAL_MS = 1000;
 const POLL_TIMEOUT_MS = 1000 * 60 * 10;
 const PROTOCOL_VERSION = "2024-11-05";
 
-const SERVER_INFO = { name: "ai-upscaler", version: "1.0.0" };
+const SERVER_INFO = { name: "ai-upscaler", version: "1.2.0" };
 
 /* ---------------------------------- MCP plumbing ---------------------------------- */
 

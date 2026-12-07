@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import type { AiConfigPublic } from "./ai/config";
-import { ALLOWED_MIME, MAX_FILE_BYTES, MAX_IMAGES } from "./limits";
+import { ALLOWED_MIME } from "./limits";
 import { centeredCrop } from "./resolution";
 import { cloneSettings, defaultSettings, PRESET_MAP } from "./presets";
 import { toast } from "./toast";
@@ -17,7 +17,7 @@ import type {
   ViewMode,
 } from "./types";
 
-export { ALLOWED_MIME, MAX_FILE_BYTES, MAX_IMAGES };
+export { ALLOWED_MIME };
 
 interface ViewState {
   viewMode: ViewMode;
@@ -128,8 +128,8 @@ async function readDimensions(file: File): Promise<{ width: number; height: numb
 }
 
 function isAcceptable(file: File) {
-  if ((ALLOWED_MIME as readonly string[]).includes(file.type)) return true;
-  return /\.(png|jpe?g|webp|avif)$/i.test(file.name);
+  if (file.type.startsWith("image/")) return true;
+  return /\.(png|jpe?g|webp|avif|gif|bmp|tiff?|svg|heic|heif)$/i.test(file.name);
 }
 
 export const useStudio = create<StudioState>((set, get) => ({
@@ -159,20 +159,11 @@ export const useStudio = create<StudioState>((set, get) => ({
 
   async addFiles(files) {
     const current = get();
-    const room = MAX_IMAGES - current.images.length;
-    if (room <= 0) {
-      toast({ variant: "error", title: "Batch is full", description: `Up to ${MAX_IMAGES} images per batch.` });
-      return;
-    }
 
     const accepted: ImageItem[] = [];
-    const candidates = files.slice(0, room);
-    if (files.length > candidates.length) {
-      toast({
-        title: "Some files were skipped",
-        description: `This batch holds ${MAX_IMAGES} images.`,
-      });
-    }
+    // No batch cap and no file-size gate: every decodable image is accepted.
+    // Undecodable files fall through to the read error below.
+    const candidates = files;
 
     const active = current.images.find((image) => image.id === current.activeId);
     const seedSettings = active ? cloneSettings(active.settings) : defaultSettings();
@@ -182,15 +173,7 @@ export const useStudio = create<StudioState>((set, get) => ({
         toast({
           variant: "error",
           title: "Unsupported file",
-          description: `${file.name} — use PNG, JPG, WebP or AVIF.`,
-        });
-        continue;
-      }
-      if (file.size > MAX_FILE_BYTES) {
-        toast({
-          variant: "error",
-          title: "File too large",
-          description: `${file.name} is ${(file.size / (1024 * 1024)).toFixed(1)}MB. Limit is 25MB.`,
+          description: `${file.name} — use any image format your browser can decode.`,
         });
         continue;
       }

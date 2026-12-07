@@ -18,6 +18,10 @@ export default function Studio() {
   useEffect(() => {
     void loadApiConfig();
     void loadAiConfig();
+    // Register the install/service worker in production builds only.
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
   }, []);
 
   useEffect(() => {
@@ -179,7 +183,7 @@ export default function Studio() {
                 <ImagePlus className="h-6 w-6 text-accent" />
               </div>
               <p className="text-[13px] font-medium text-zinc-100">Drop to add frames</p>
-              <p className="text-[10px] text-zinc-500">PNG · JPG · WebP · AVIF · up to 25MB each</p>
+              <p className="text-[10px] text-zinc-500">Any image format · no file cap · no batch limit</p>
             </div>
           </div>
         ) : null}

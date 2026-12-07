@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { MAX_UPLOAD_CHARS } from "../src/lib/limits.ts";
+import { uploadCharLimit } from "../src/lib/limits.ts";
 import { ValidationError, assertPlanWithinLimits, normalizeRequest } from "../src/lib/server/validate.ts";
 
 const base = {
@@ -40,7 +40,6 @@ test("rejects a missing or non-object body", () => {
 test("rejects impossible source dimensions", () => {
   rejects(() => normalizeRequest({ ...base, source: { ...base.source, width: 4, height: 4 } }), 400);
   rejects(() => normalizeRequest({ ...base, source: { ...base.source, width: Number.NaN } }), 400);
-  rejects(() => normalizeRequest({ ...base, source: { ...base.source, width: 12000, height: 9000 } }), 400, /megapixels/i);
 });
 
 test("clamps numeric settings into range", () => {
@@ -63,7 +62,7 @@ test("falls back for unknown engine, target mode and preset", () => {
   assert.equal(input.engine, "faithful");
   assert.equal(input.settings.preset, "photography");
   assert.equal(input.settings.target.mode, "4k");
-  assert.ok(input.settings.target.customW <= 8192);
+  assert.ok(input.settings.target.customW <= 16384);
   assert.ok(input.settings.target.customH >= 64);
 });
 
@@ -88,9 +87,16 @@ test("rejects an upload that is not a base64 image data URL", () => {
   rejects(() => normalizeRequest({ ...base, upload: "data:text/html;base64,PHNjcmlwdD4=" }), 400, /data URL/i);
 });
 
-test("rejects an oversized upload with 413", () => {
-  const upload = `data:image/png;base64,${"A".repeat(MAX_UPLOAD_CHARS)}`;
-  rejects(() => normalizeRequest({ ...base, upload }), 413, /25MB/i);
+test("rejects an oversized remote upload with 413", () => {
+  // The guard is env-tunable (LUMINA_MAX_UPLOAD_MB); shrink it so the test
+  // stays cheap instead of allocating a 512MB string.
+  process.env.LUMINA_MAX_UPLOAD_MB = "1";
+  try {
+    const upload = `data:image/png;base64,${"A".repeat(Math.ceil((1048576 * 4) / 3) + 16)}`;
+    rejects(() => normalizeRequest({ ...base, upload }), 413, /stability guard/i);
+  } finally {
+    delete process.env.LUMINA_MAX_UPLOAD_MB;
+  }
 });
 
 test("keeps the crop inside the frame", () => {
@@ -113,6 +119,7 @@ test("truncates the source name", () => {
 
 test("assertPlanWithinLimits guards the output ceiling", () => {
   assert.doesNotThrow(() => assertPlanWithinLimits(3840, 2160));
-  rejects(() => assertPlanWithinLimits(9000, 100), 400, /edge/i);
-  rejects(() => assertPlanWithinLimits(8000, 8000), 400, /too large/i);
+  rejects(() => assertPlanWithinLimits(20000, 100), 400, /edge/i);
+  rejects(() => assertPlanWithinLimits(16000, 8000), 400, /too large/i);
+  assert.doesNotThrow(() => assertPlanWithinLimits(12000, 9000));
 });

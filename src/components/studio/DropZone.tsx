@@ -28,7 +28,7 @@ export function DropZone() {
       toast({
         variant: "error",
         title: "Sample unavailable",
-        description: "Drop your own image instead — PNG, JPG, WebP or AVIF.",
+        description: "Drop your own image instead — any format your browser can decode.",
       });
     } finally {
       setLoadingSample(null);
@@ -65,7 +65,7 @@ export function DropZone() {
           ref={inputRef}
           type="file"
           multiple
-          accept="image/png,image/jpeg,image/webp,image/avif"
+          accept="image/*"
           className="hidden"
           onChange={(event) => {
             const files = Array.from(event.target.files ?? []);
@@ -100,12 +100,12 @@ export function DropZone() {
         </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-zinc-600">
-          {["PNG", "JPG", "WebP", "AVIF"].map((format) => (
+          {["PNG", "JPG", "WebP", "AVIF", "GIF", "SVG", "HEIC", "TIFF"].map((format) => (
             <span key={format} className="rounded border border-line bg-white/[0.03] px-1.5 py-0.5">
               {format}
             </span>
           ))}
-          <span className="ml-1">max 25MB · up to 24 frames</span>
+          <span className="ml-1">no file cap · no batch limit</span>
         </div>
       </div>
     </div>

@@ -234,9 +234,52 @@ share one transform so pan and zoom stay locked.
 
 ## Limits
 
-- 25 MB per file, 24 frames per batch, PNG / JPG / WebP / AVIF.
-- Source cap 80 MP; output cap 8192 px edge and 40 MP (browser canvas memory).
+There are **no artificial product limits**:
+
+- No file-size cap and no batch-count cap — add as many frames as your machine can hold.
+- No format gate beyond what your browser can decode: PNG, JPG, WebP, AVIF, GIF, BMP, SVG,
+  TIFF, HEIC and more (the on-device engine accepts any decodable image).
+- The renderer clamps output gracefully to browser canvas ceilings (16,384 px edge / 120 MP) —
+  oversized targets are downscaled with a `clamped` flag, never rejected.
+- The remote-provider upload path carries a server stability guard only, tunable via
+  `LUMINA_MAX_UPLOAD_MB` (default 512 MB). On-device jobs upload nothing, so they have no size limit.
 - Jobs live in memory for 30 minutes; the registry is per server instance.
 
 Per-frame settings live in Zustand, so switching frames in the filmstrip restores that frame's
 recipe. **Copy to all** applies the active recipe across the batch.
+
+## Install as an app
+
+The studio ships as an installable web app (PWA). Visit the site in Chrome or Edge and use the
+install icon in the address bar ("Install Ai_UpScaler"), or on iOS: Share → Add to Home Screen.
+The installed copy runs standalone with the on-device engine — no server round-trip for the
+default pipeline.
+
+## Deploy to Vercel
+
+The studio is a standard Next.js 15 app and deploys to Vercel as-is:
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmanjayofficial01-ui%2FAiUpScaler&project-name=ai-upscaler)
+
+Or from the CLI:
+
+```bash
+npm i -g vercel && vercel --prod
+```
+
+Deployment notes:
+
+- **No environment variables are required.** With no credentials the studio serves the demo
+  engine, which runs entirely on-device — that is the recommended public deployment.
+- Optional AI providers are configured via the in-app AI panel (memory-only) or env vars
+  (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, …) set in the Vercel dashboard. Keys are never persisted
+  to disk and never serialised unmasked in API responses.
+- The job registry is per server instance (in memory, 30-minute TTL). On-device jobs work
+  unchanged on serverless; remote-provider jobs are best suited to a long-running host
+  (Docker, VPS, your own Node server) because serverless instances do not share memory.
+
+## Author & License
+
+**Author / Developer:** Manjay Dongol · Nepal
+
+Released under the [MIT License](./LICENSE).

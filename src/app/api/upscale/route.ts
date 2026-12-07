@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { planResolution, estimateDuration, cropDimensions, MAX_OUTPUT_EDGE, MAX_OUTPUT_PIXELS } from "@/lib/resolution";
-import { ALLOWED_MIME, MAX_FILE_BYTES } from "@/lib/limits";
+import { ALLOWED_MIME, uploadCharLimit } from "@/lib/limits";
 import { JobCapacityError, createJob, getJob, toEnvelope, updateJob } from "@/lib/server/jobs";
 import { readJsonBody } from "@/lib/server/http";
 import { providerCatalog, resolveProvider } from "@/lib/server/providers";
@@ -22,7 +22,9 @@ export async function GET() {
     limits: {
       maxEdge: MAX_OUTPUT_EDGE,
       maxPixels: MAX_OUTPUT_PIXELS,
-      maxFileBytes: MAX_FILE_BYTES,
+      // On-device jobs have no file limit; this reports the remote-upload
+      // stability guard (base64 data URL ceiling) for the provider path.
+      maxFileBytes: Math.floor((uploadCharLimit() * 3) / 4),
       allowedMime: [...ALLOWED_MIME],
     },
   };

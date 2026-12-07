@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { MAX_UPLOAD_CHARS } from "@/lib/limits";
+import { uploadCharLimit } from "@/lib/limits";
 import { getJob } from "@/lib/server/jobs";
 import { isImageContentType, safeResultUrl } from "@/lib/server/url-guard";
 
@@ -29,7 +29,7 @@ export async function GET(_request: Request, context: { params: Promise<{ jobId:
       const comma = upstream.indexOf(",");
       const header = upstream.slice(0, comma);
       const encoded = upstream.slice(comma + 1);
-      if (encoded.length > MAX_UPLOAD_CHARS) {
+      if (encoded.length > uploadCharLimit()) {
         return NextResponse.json({ error: "Result image is too large to stream." }, { status: 502 });
       }
       const mime = header.slice(5, header.indexOf(";")).toLowerCase();

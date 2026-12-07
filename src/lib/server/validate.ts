@@ -1,5 +1,5 @@
 import { defaultSettings, PRESETS } from "@/lib/presets";
-import { MAX_SOURCE_PIXELS, MAX_UPLOAD_CHARS, isAllowedMime } from "@/lib/limits";
+import { isAllowedMime, uploadMbLimit, uploadCharLimit } from "@/lib/limits";
 import type { CropRect, EngineMode, PresetId, Settings, TargetMode, UpscaleRequest } from "@/lib/types";
 import { MAX_OUTPUT_EDGE, MAX_OUTPUT_PIXELS } from "@/lib/resolution";
 
@@ -64,9 +64,6 @@ export function normalizeRequest(body: unknown): NormalizedRequest {
   if (!Number.isFinite(width) || !Number.isFinite(height) || width < 8 || height < 8) {
     throw new ValidationError("Source dimensions are invalid.");
   }
-  if (width * height > MAX_SOURCE_PIXELS) {
-    throw new ValidationError("Source image is larger than 80 megapixels.");
-  }
 
   const engine: EngineMode = ENGINES.includes(payload.engine as EngineMode)
     ? (payload.engine as EngineMode)
@@ -104,8 +101,11 @@ export function normalizeRequest(body: unknown): NormalizedRequest {
   if (typeof payload.upload === "string" && payload.upload) {
     const match = DATA_URL.exec(payload.upload);
     if (!match) throw new ValidationError("Upload must be a base64 image data URL.");
-    if (payload.upload.length > MAX_UPLOAD_CHARS) {
-      throw new ValidationError("Uploaded image is larger than 25MB.", 413);
+    if (payload.upload.length > uploadCharLimit()) {
+      throw new ValidationError(
+        `Remote uploads are capped at ${uploadMbLimit()}MB by the server stability guard (LUMINA_MAX_UPLOAD_MB). On-device jobs have no size limit.`,
+        413,
+      );
     }
     upload = payload.upload;
     uploadMime = match[1].toLowerCase();
@@ -131,6 +131,10 @@ export function normalizeRequest(body: unknown): NormalizedRequest {
   };
 }
 
+/**
+ * Server-side stability guard for the *remote* upload path only (see
+ * `limits.ts`). On-device jobs have no size limit.
+ */
 export function assertPlanWithinLimits(width: number, height: number) {
   if (width > MAX_OUTPUT_EDGE || height > MAX_OUTPUT_EDGE) {
     throw new ValidationError(`Output edge cannot exceed ${MAX_OUTPUT_EDGE}px.`);

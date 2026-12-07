@@ -119,7 +119,13 @@ test("local endpoint detection", () => {
 test("assertImagePayload guards the vision/edits payloads", () => {
   assert.doesNotThrow(() => assertImagePayload("data:image/png;base64,AAAA"));
   assert.throws(() => assertImagePayload("https://example.com/a.png"), AiConfigError);
-  assert.throws(() => assertImagePayload(`data:image/png;base64,${"A".repeat(40_000_000)}`), AiConfigError);
+  // Shrink the env-tunable upload guard so the test stays cheap.
+  process.env.LUMINA_MAX_UPLOAD_MB = "1";
+  try {
+    assert.throws(() => assertImagePayload(`data:image/png;base64,${"A".repeat(1_600_000)}`), AiConfigError);
+  } finally {
+    delete process.env.LUMINA_MAX_UPLOAD_MB;
+  }
 });
 
 test("pickEditSize maps aspect to supported image sizes", () => {

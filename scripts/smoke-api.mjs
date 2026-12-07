@@ -8,7 +8,7 @@
  *
  *   node scripts/smoke-api.mjs [baseUrl]
  *   SMOKE_URL=http://127.0.0.1:3000 node scripts/smoke-api.mjs
- *   node scripts/smoke-api.mjs --heavy     # adds the ~34MB upload rejection
+ *   node scripts/smoke-api.mjs --heavy     # adds the ~34MB upload acceptance check
  */
 
 const base = (process.argv.find((arg) => arg.startsWith("http")) ?? process.env.SMOKE_URL ?? "http://127.0.0.1:3000").replace(/\/$/, "");
@@ -61,7 +61,7 @@ await check("GET /api/upscale returns the provider catalog and limits", async ()
   expect(status === 200, `status ${status}`);
   expect(headers.get("cache-control") === "no-store", "missing no-store");
   expect(Array.isArray(json?.providers) && json.providers.length > 0, "no providers");
-  expect(json?.limits?.maxEdge === 8192, "unexpected maxEdge");
+  expect(json?.limits?.maxEdge === 16384, "unexpected maxEdge");
   expect(Array.isArray(json?.limits?.allowedMime) && json.limits.allowedMime.includes("image/png"), "allowedMime");
   return `default=${json.defaultProvider}, providers=${json.providers.length}`;
 });
@@ -111,8 +111,8 @@ await check("POST clamps an 8x request instead of rejecting it", async () => {
   });
   expect(status === 201, `status ${status} ${JSON.stringify(json)}`);
   const plan = json.job.plan;
-  expect(Math.max(plan.width, plan.height) <= 8192, `edge ${plan.width}x${plan.height}`);
-  expect(plan.width * plan.height <= 40_000_000, `pixels ${plan.width * plan.height}`);
+  expect(Math.max(plan.width, plan.height) <= 16384, `edge ${plan.width}x${plan.height}`);
+  expect(plan.width * plan.height <= 120_000_000, `pixels ${plan.width * plan.height}`);
   expect(plan.clamped === true, "clamped flag not set");
   return `${plan.width}x${plan.height}`;
 });
@@ -202,13 +202,16 @@ await check("GET result 409s for a job with no provider output", async () => {
 });
 
 if (heavy) {
-  await check("POST rejects an oversized upload with 413", async () => {
+  // There is no product-side file cap anymore; the on-device engine accepts
+  // any decodable image. A ~34MB upload must now be *accepted* (pinned to the
+  // demo provider so no remote call is attempted).
+  await check("POST accepts a large upload without an artificial cap", async () => {
     const upload = `data:image/png;base64,${"A".repeat(Math.ceil(25 * 1024 * 1024 * 4 / 3) + 8192)}`;
-    const { status } = await post({ engine: "faithful", settings: {}, source, upload });
-    expect(status === 413, `status ${status}`);
+    const { status, body } = await post({ engine: "faithful", settings: {}, source, upload, provider: "demo" });
+    expect(status === 201, `status ${status} ${JSON.stringify(body)}`);
   });
 } else {
-  results.push("  skip oversized-upload check (pass --heavy)");
+  results.push("  skip large-upload acceptance check (pass --heavy)");
 }
 
 console.log(results.join("\n"));

@@ -1,8 +1,8 @@
 {
   "name": "ai-upscaler",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "Ai_UpScaler — AI image upscaler studio",
+  "description": "Ai_UpScaler — local-first AI image upscaler studio. Faithful and creative engines, exact-4K planning, batch queue, 300 DPI export, OpenAI-compatible providers, MCP server.",
   "scripts": {
     "dev": "next dev -H 0.0.0.0 -p 3000",
     "build": "next build",
@@ -37,5 +37,10 @@
     "tailwindcss": "^3.4.17",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5.7.2"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "Manjay Dongol",
+    "url": "https://github.com/manjayofficial01-ui"
   }
 }
