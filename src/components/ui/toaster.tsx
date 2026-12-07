@@ -19,7 +19,7 @@ export function Toaster() {
           <div
             key={item.id}
             className={cn(
-              "pointer-events-auto flex items-start gap-2.5 rounded-xl border p-3 shadow-panel backdrop-blur-xl animate-slide-up",
+              "pointer-events-auto flex items-start gap-3 rounded-xl border p-3 shadow-panel backdrop-blur-xl animate-slide-up",
               item.variant === "error"
                 ? "border-danger/30 bg-[#1a0f13]/95"
                 : item.variant === "success"
@@ -29,23 +29,23 @@ export function Toaster() {
           >
             <Icon
               className={cn(
-                "mt-0.5 h-4 w-4 shrink-0",
+                "mt-1 h-4 w-4 shrink-0",
                 item.variant === "error" ? "text-danger" : item.variant === "success" ? "text-success" : "text-info",
               )}
             />
             <div className="min-w-0 flex-1">
               <p className="text-[12px] font-medium text-zinc-100">{item.title}</p>
               {item.description ? (
-                <p className="mt-0.5 text-[11px] leading-snug text-zinc-400">{item.description}</p>
+                <p className="mt-1 text-[12px] leading-snug text-zinc-400">{item.description}</p>
               ) : null}
             </div>
             <button
               type="button"
               onClick={() => dismissToast(item.id)}
-              className="rounded p-0.5 text-zinc-500 transition-colors hover:text-zinc-200"
+              className="min-h-11 min-w-11 rounded p-2 text-zinc-400 transition-colors hover:text-zinc-100"
               aria-label="Dismiss notification"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </button>
           </div>
         );

@@ -178,12 +178,12 @@ export default function Studio() {
 
         {dragging ? (
           <div className="pointer-events-none fixed inset-0 z-[70] flex items-center justify-center bg-ink-950/70 backdrop-blur-sm">
-            <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-accent/60 bg-ink-900/85 px-14 py-10 shadow-panel">
+            <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-accent/60 bg-ink-900/85 px-12 py-8 shadow-panel">
               <div className="grid h-12 w-12 place-items-center rounded-xl bg-accent/12">
                 <ImagePlus className="h-6 w-6 text-accent" />
               </div>
               <p className="text-[13px] font-medium text-zinc-100">Drop to add frames</p>
-              <p className="text-[10px] text-zinc-500">Any image format · no file cap · no batch limit</p>
+              <p className="text-[12px] text-zinc-500">Any image format · no file cap · no batch limit</p>
             </div>
           </div>
         ) : null}

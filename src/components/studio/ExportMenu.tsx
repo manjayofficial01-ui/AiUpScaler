@@ -2,6 +2,7 @@
 
 import { Archive, ChevronDown, Download, LoaderCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { exportBatch, exportSingle, formatSupportsDpi } from "@/lib/export";
 import { useActiveImage, useStudio } from "@/lib/store";
 import { toast } from "@/lib/toast";
@@ -25,16 +26,36 @@ export function ExportMenu() {
   const images = useStudio((state) => state.images);
   const active = useActiveImage();
   const rootRef = useRef<HTMLDivElement | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
   const [busy, setBusy] = useState<"single" | "batch" | null>(null);
   const [batchProgress, setBatchProgress] = useState<string | null>(null);
+  const [mounted, setMounted] = useState(false);
+  const [menuPos, setMenuPos] = useState<{ top: number; right: number } | null>(null);
 
   const doneCount = images.filter((item) => item.resultBlob).length;
   const dpiSupported = formatSupportsDpi(prefs.format);
 
+  useEffect(() => setMounted(true), []);
+
+  useEffect(() => {
+    if (!open) return;
+    const update = () => {
+      const rect = rootRef.current?.getBoundingClientRect();
+      if (!rect) return;
+      setMenuPos({ top: rect.bottom + 8, right: Math.max(12, window.innerWidth - rect.right) });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) setView({ exportOpen: false });
+      const target = event.target as Node;
+      if (!rootRef.current?.contains(target) && !menuRef.current?.contains(target)) {
+        setView({ exportOpen: false });
+      }
     };
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setView({ exportOpen: false });
@@ -118,25 +139,28 @@ export function ExportMenu() {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setView({ exportOpen: !open })}
-        className="gap-1.5 pr-2.5"
+        className="gap-2 pr-2.5"
       >
-        <Download className="h-3.5 w-3.5" />
+        <Download className="h-4 w-4" />
         {/* Icon-only below sm so the primary action survives the 320px reflow width */}
         <span className="hidden sm:inline">Export</span>
         <ChevronDown className={cn("h-3 w-3 transition-transform", open && "rotate-180")} />
-        <kbd className="ml-0.5 hidden rounded border border-ink-950/25 px-1 font-mono text-[9px] text-ink-950/60 xl:inline">
+        <kbd className="ml-0.5 hidden rounded border border-ink-950/25 px-1 font-mono text-[12px] text-ink-950/60 xl:inline">
           ⌘E
         </kbd>
       </Button>
 
-      {open ? (
-        <div
-          role="menu"
-          className="absolute right-0 top-[calc(100%+8px)] z-50 w-[302px] animate-scale-in rounded-xl border border-line bg-ink-850/97 p-3 shadow-panel backdrop-blur-xl"
-        >
-          <div className="mb-2.5 flex items-center justify-between">
-            <span className="text-[9px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Export</span>
-            <span className="font-mono text-[9px] text-zinc-500">
+      {open && mounted && menuPos
+        ? createPortal(
+            <div
+              ref={menuRef}
+              role="menu"
+              style={{ top: menuPos.top, right: menuPos.right }}
+              className="fixed z-[70] w-[320px] max-w-[calc(100vw-24px)] animate-scale-in rounded-xl border border-line bg-ink-850/97 p-3 shadow-panel backdrop-blur-xl"
+            >
+          <div className="mb-3 flex items-center justify-between">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-zinc-500">Export</span>
+            <span className="font-mono text-[11px] text-zinc-500">
               {active?.resultWidth ? `${active.resultWidth} × ${active.resultHeight}` : "no render yet"}
             </span>
           </div>
@@ -162,7 +186,7 @@ export function ExportMenu() {
             />
           </div>
 
-          <div className="mt-2.5 rounded-lg border border-line-soft bg-ink-950/40 p-2.5">
+          <div className="mt-3 rounded-lg bg-ink-950/40 p-3">
             <SwitchRow
               label="300 DPI metadata"
               description="Print-ready density tagged in the file header."
@@ -171,38 +195,40 @@ export function ExportMenu() {
               onChange={(dpi) => setPrefs({ dpi })}
             />
             {!dpiSupported ? (
-              <p className="mt-1.5 text-[9px] leading-snug text-zinc-500">
+              <p className="mt-2 text-[12px] leading-snug text-zinc-500">
                 WebP has no DPI field. Choose PNG or JPG to embed 300 DPI.
               </p>
             ) : null}
           </div>
 
-          <div className="mt-3 space-y-1.5">
+          <div className="mt-3 space-y-2">
             <Button variant="secondary" size="md" className="w-full" onClick={handleSingle} disabled={busy !== null}>
-              {busy === "single" ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : <Download className="h-3.5 w-3.5" />}
+              {busy === "single" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
               Export current frame
             </Button>
             <Button variant="ghost" size="md" className="w-full justify-between" onClick={handleBatch} disabled={busy !== null}>
               <span className="flex items-center gap-2">
-                <Archive className="h-3.5 w-3.5" />
+                <Archive className="h-4 w-4" />
                 Download batch as ZIP
               </span>
-              <span className="font-mono text-[10px] text-zinc-500">{doneCount || ""}</span>
+              <span className="font-mono text-[12px] text-zinc-500">{doneCount || ""}</span>
             </Button>
             {batchProgress ? (
-              <p className="truncate px-1 font-mono text-[9px] text-accent">{batchProgress}</p>
+              <p className="truncate px-1 font-mono text-[12px] text-accent">{batchProgress}</p>
             ) : null}
           </div>
 
-          <p className="mt-2.5 border-t border-line-soft pt-2 text-[9px] leading-relaxed text-zinc-600">
+          <p className="mt-3 border-t border-line-soft pt-2 text-[12px] leading-relaxed text-zinc-500">
             {prefs.format === "jpg"
               ? "JPG flattens transparency onto white and writes JFIF density."
               : prefs.format === "png"
                 ? "PNG keeps alpha and writes a pHYs chunk for 300 DPI."
                 : "WebP keeps alpha at a smaller size; DPI tagging is skipped."}
           </p>
-        </div>
-      ) : null}
+            </div>,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

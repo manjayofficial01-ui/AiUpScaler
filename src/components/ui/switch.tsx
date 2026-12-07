@@ -12,12 +12,12 @@ export const Switch = forwardRef<
   <SwitchPrimitive.Root
     ref={ref}
     className={cn(
-      "peer inline-flex h-[18px] w-[32px] shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:cursor-not-allowed disabled:opacity-40 data-[state=checked]:bg-accent data-[state=unchecked]:bg-white/[0.12]",
+      "peer inline-flex h-11 w-20 shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 disabled:cursor-not-allowed disabled:opacity-40 data-[state=checked]:bg-accent data-[state=unchecked]:bg-white/[0.16]",
       className,
     )}
     {...props}
   >
-    <SwitchPrimitive.Thumb className="pointer-events-none block h-3.5 w-3.5 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-[15px] data-[state=unchecked]:translate-x-[1px] data-[state=checked]:bg-ink-950" />
+    <SwitchPrimitive.Thumb className="pointer-events-none block h-9 w-9 rounded-full bg-white shadow-sm transition-transform data-[state=checked]:translate-x-10 data-[state=unchecked]:translate-x-0.5 data-[state=checked]:bg-ink-950" />
   </SwitchPrimitive.Root>
 ));
 Switch.displayName = "Switch";

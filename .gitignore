@@ -20,3 +20,9 @@ tsconfig.tsbuildinfo
 # Vercel
 temporaries
 .vercel/
+
+# Local audit workspace / agent state
+.workbuddy-ai/
+.zwork/
+artifacts/audit/
+scripts/_probe*.mjs

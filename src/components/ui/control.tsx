@@ -29,12 +29,12 @@ export function SliderRow({
   accent?: "creative";
 }) {
   return (
-    <div className={cn("space-y-1.5", disabled && "opacity-45")}>
+    <div className={cn("space-y-2", disabled && "opacity-45")}>
       <div className="flex items-baseline justify-between gap-2">
-        <label className="text-[11px] font-medium text-zinc-400">{label}</label>
+        <label className="text-[13px] font-medium text-zinc-300">{label}</label>
         <span
           className={cn(
-            "tabular rounded px-1.5 py-0.5 font-mono text-[10px]",
+            "tabular min-h-11 rounded px-2 py-1 font-mono text-[12px] tabular-nums",
             accent === "creative" ? "bg-creative-dim text-creative" : "bg-white/[0.05] text-zinc-300",
           )}
         >
@@ -51,7 +51,7 @@ export function SliderRow({
         onValueChange={(next) => onChange(next[0] ?? 0)}
         aria-label={label}
       />
-      {hint ? <p className="text-[10px] leading-snug text-zinc-500">{hint}</p> : null}
+      {hint ? <p className="text-[12px] leading-snug text-zinc-500">{hint}</p> : null}
     </div>
   );
 }
@@ -74,11 +74,11 @@ export function SwitchRow({
   return (
     <div className={cn("flex items-start justify-between gap-3", disabled && "opacity-45")}>
       <div className="min-w-0">
-        <div className="flex items-center gap-1.5 text-[11px] font-medium text-zinc-300">
+        <div className="flex items-center gap-2 text-[13px] font-medium text-zinc-200">
           {icon}
           {label}
         </div>
-        {description ? <p className="mt-0.5 text-[10px] leading-snug text-zinc-500">{description}</p> : null}
+        {description ? <p className="mt-1 text-[12px] leading-snug text-zinc-500">{description}</p> : null}
       </div>
       <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} aria-label={label} />
     </div>
@@ -104,7 +104,7 @@ export function NumberInput({
 }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[10px] uppercase tracking-[0.14em] text-zinc-500">{label}</span>
+      <span className="mb-1 block text-[12px] uppercase tracking-[0.14em] text-zinc-500">{label}</span>
       <div className="flex items-center gap-1 rounded-lg border border-line bg-ink-950/60 px-2 focus-within:border-accent/50">
         <input
           type="number"
@@ -116,9 +116,9 @@ export function NumberInput({
             const next = Number(event.target.value);
             if (Number.isFinite(next)) onChange(next);
           }}
-          className="tabular h-8 w-full bg-transparent font-mono text-[11px] text-zinc-100 outline-none disabled:opacity-50"
+          className="tabular h-9 w-full bg-transparent font-mono text-[14px] text-zinc-100 outline-none disabled:opacity-50"
         />
-        <span className="shrink-0 text-[10px] text-zinc-600">{suffix}</span>
+        <span className="shrink-0 text-[12px] text-zinc-600">{suffix}</span>
       </div>
     </label>
   );
@@ -144,7 +144,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-[0.12em]",
+        "inline-flex items-center gap-1 rounded border px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.12em]",
         tones[tone],
         className,
       )}

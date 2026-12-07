@@ -124,7 +124,7 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
       hint="OpenAI-compatible"
     >
       <div className="space-y-2">
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-2 gap-2">
           {aiPresets.map((entry) => (
             <button
               key={entry.id}
@@ -132,7 +132,7 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
               onClick={() => applyPreset(entry.id)}
               title={entry.detail}
               className={cn(
-                "rounded-lg border px-2 py-1.5 text-left text-[10px] font-medium transition-all",
+                "min-h-11 rounded-lg border px-2 py-2 text-left text-[12px] font-medium transition-all",
                 entry.id === "custom" && "col-span-2",
                 preset === entry.id
                   ? "border-accent/45 bg-accent/[0.08] text-accent"
@@ -165,7 +165,7 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
           />
         </Field>
 
-        <div className="grid grid-cols-[1fr_auto] items-end gap-1.5">
+        <div className="grid grid-cols-[1fr_auto] items-end gap-2">
           <Field label="Image model">
             <input
               value={model}
@@ -193,7 +193,7 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
           />
         </Field>
 
-        <div className="flex gap-1.5">
+        <div className="flex gap-2">
           <Button variant="secondary" size="sm" className="flex-1" onClick={() => void save()} disabled={saving}>
             {saving ? <LoaderCircle className="h-3 w-3 animate-spin" /> : <Save className="h-3 w-3" />}
             Save
@@ -211,22 +211,22 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
           </Button>
         </div>
 
-        <label className="flex items-center justify-between rounded-lg border border-line bg-ink-950/50 px-2.5 py-2">
-          <span className="text-[10px] text-zinc-400">
+        <label className="flex items-center justify-between rounded-lg border border-line bg-ink-950/50 px-3 py-2">
+          <span className="text-[12px] text-zinc-400">
             Use this provider for upscale jobs
-            <span className="block text-[9px] text-zinc-600">Off = studio auto-select (demo unless configured)</span>
+            <span className="block text-[12px] text-zinc-600">Off = studio auto-select (demo unless configured)</span>
           </span>
           <input
             type="checkbox"
             checked={preferredProvider === "openai-compat"}
             onChange={(event) => setPreferredProvider(event.target.checked ? "openai-compat" : "auto")}
             aria-label="Use this provider for upscale jobs"
-            className="h-6 w-6 accent-lime-400"
+            className="h-11 w-11 shrink-0 accent-lime-400"
           />
         </label>
 
-        <p className="flex items-start gap-1 text-[9px] leading-snug text-zinc-600">
-          <WandSparkles className="mt-[2px] h-2.5 w-2.5 shrink-0" />
+        <p className="flex items-start gap-1 text-[12px] leading-snug text-zinc-600">
+          <WandSparkles className="mt-1 h-3 w-3 shrink-0" />
           Works with OpenAI, Gemini, OpenRouter, Groq, Together, local runtimes (Ollama, LM Studio,
           vLLM) and any custom OpenAI-compatible endpoint. Upscaling uses /images/edits; smart
           context uses vision chat.
@@ -237,12 +237,12 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-line bg-ink-950/60 px-2.5 py-1.5 font-mono text-[11px] text-zinc-200 outline-none transition-colors placeholder:text-zinc-600 focus:border-accent/50";
+  "w-full rounded-lg border border-line bg-ink-950/60 px-3 py-2 font-mono text-[12px] text-zinc-200 outline-none transition-colors placeholder:text-zinc-600 focus:border-accent/50";
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <label className="block">
-      <span className="mb-1 block text-[10px] font-medium text-zinc-400">{label}</span>
+      <span className="mb-1 block text-[12px] font-medium text-zinc-400">{label}</span>
       {children}
     </label>
   );
@@ -272,16 +272,16 @@ function ModelPicker({
 
   return (
     <div className="rounded-lg border border-line bg-ink-950/70 p-2">
-      <div className="mb-1.5 flex items-center gap-1.5">
+      <div className="mb-2 flex items-center gap-2">
         <Sparkles className="h-3 w-3 text-accent" />
         <input
           value={filter}
           onChange={(event) => setFilter(event.target.value)}
           placeholder="filter models…"
           aria-label="Filter models"
-          className="flex-1 rounded border border-line bg-ink-900 px-2 py-1 font-mono text-[10px] text-zinc-200 outline-none focus:border-accent/40"
+          className="flex-1 rounded border border-line bg-ink-900 px-2 py-1 font-mono text-[12px] text-zinc-200 outline-none focus:border-accent/40"
         />
-        <button type="button" onClick={onDone} className="text-[10px] text-zinc-500 hover:text-zinc-300">
+        <button type="button" onClick={onDone} className="min-h-11 min-w-11 text-[12px] text-zinc-500 hover:text-zinc-300">
           close
         </button>
       </div>
@@ -296,7 +296,7 @@ function ModelPicker({
                 onDone();
               }}
               className={cn(
-                "block w-full truncate rounded px-2 py-1 text-left font-mono text-[10px] transition-colors",
+                "block min-h-11 w-full truncate rounded px-2 py-1 text-left font-mono text-[12px] transition-colors",
                 id === value ? "bg-accent/10 text-accent" : "text-zinc-400 hover:bg-white/5 hover:text-zinc-200",
               )}
             >
@@ -304,7 +304,7 @@ function ModelPicker({
             </button>
           ))
         ) : (
-          <p className="px-2 py-1 text-[10px] text-zinc-600">No models matched.</p>
+          <p className="px-2 py-1 text-[12px] text-zinc-600">No models matched.</p>
         )}
       </div>
     </div>

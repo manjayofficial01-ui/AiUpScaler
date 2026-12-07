@@ -92,19 +92,19 @@ export function SplitSlider({
       </div>
 
       <div
-        className="absolute top-3 flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/75 px-2.5 py-1 text-[10px] font-medium tracking-wide text-zinc-300 backdrop-blur"
+        className="absolute top-3 flex items-center gap-2 rounded-full border border-white/10 bg-ink-950/75 px-3 py-1 text-[12px] font-medium tracking-wide text-zinc-300 backdrop-blur"
         style={{ left: `clamp(8px, calc(${split}% - 108px), calc(100% - 200px))` }}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-zinc-500" />
         {leftLabel}
       </div>
       <div
-        className="absolute top-3 flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/12 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-accent backdrop-blur"
+        className="absolute top-3 flex items-center gap-2 rounded-full border border-accent/30 bg-accent/12 px-3 py-1 text-[12px] font-semibold tracking-wide text-accent backdrop-blur"
         style={{ left: `clamp(112px, calc(${split}% + 14px), calc(100% - 128px))` }}
       >
         <span className="h-1.5 w-1.5 rounded-full bg-accent" />
         {rightLabel}
-        {badge ? <span className="rounded bg-accent/20 px-1 font-mono text-[9px]">{badge}</span> : null}
+        {badge ? <span className="hidden rounded bg-accent/20 px-1 font-mono text-[11px] sm:inline">{badge}</span> : null}
       </div>
     </div>
   );

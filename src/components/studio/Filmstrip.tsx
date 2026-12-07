@@ -48,7 +48,7 @@ function Thumb({ item, active }: { item: ImageItem; active: boolean }) {
       />
 
       <div className="absolute inset-x-0 top-0 flex items-center justify-between p-1">
-        <span className="flex items-center gap-1 rounded bg-ink-950/80 px-1 py-0.5 text-[8px] font-semibold uppercase tracking-wider text-zinc-300 backdrop-blur">
+        <span className="flex items-center gap-1 rounded bg-ink-950/80 px-1 py-1 text-[12px] font-semibold uppercase tracking-wider text-zinc-300 backdrop-blur">
           <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
           {status.label}
         </span>
@@ -59,15 +59,15 @@ function Thumb({ item, active }: { item: ImageItem; active: boolean }) {
             event.stopPropagation();
             removeImage(item.id);
           }}
-          className="rounded bg-ink-950/70 p-0.5 text-zinc-400 opacity-0 backdrop-blur transition-opacity hover:text-danger group-hover:opacity-100"
+          className="min-h-11 min-w-11 rounded bg-ink-950/80 p-2 text-zinc-300 opacity-0 backdrop-blur transition-opacity hover:text-danger focus-visible:opacity-100 group-hover:opacity-100"
         >
-          <X className="h-2.5 w-2.5" />
+          <X className="h-3 w-3" />
         </button>
       </div>
 
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/95 via-ink-950/70 to-transparent px-1.5 pb-1 pt-4">
-        <p className="truncate text-[9px] font-medium text-zinc-200">{item.name}</p>
-        <p className="font-mono text-[8px] text-zinc-500">
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink-950/95 via-ink-950/70 to-transparent px-2 pb-1 pt-4">
+        <p className="truncate text-[12px] font-medium text-zinc-200">{item.name}</p>
+        <p className="font-mono text-[12px] text-zinc-500">
           {item.resultWidth ? `${item.resultWidth}×${item.resultHeight}` : `${item.width}×${item.height}`}
         </p>
       </div>
@@ -126,38 +126,39 @@ export function Filmstrip() {
 
   return (
     <section className="shrink-0 border-t border-line bg-ink-900/92 backdrop-blur-xl">
-      <div className="flex h-10 items-center gap-2 px-3">
+      <div className="flex h-12 items-center gap-2 px-3">
         <button
           type="button"
           onClick={() => setView({ filmstripOpen: !open })}
-          className="flex items-center gap-1.5 text-[9px] font-semibold uppercase tracking-[0.16em] text-zinc-500 transition-colors hover:text-zinc-200"
+          className="flex min-h-11 min-w-11 items-center gap-2 rounded-lg px-2 text-[12px] font-semibold uppercase tracking-[0.16em] text-zinc-400 transition-colors hover:bg-white/5 hover:text-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           aria-expanded={open}
         >
-          <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-200", open && "rotate-180")} />
-          Batch queue
+          <ChevronDown className={cn("h-4 w-4 transition-transform duration-200", open && "rotate-180")} />
+          <span className="sm:hidden">Queue</span>
+          <span className="hidden sm:inline">Batch queue</span>
         </button>
 
-        <div className="flex items-center gap-1 font-mono text-[9px]">
-          <span className="rounded bg-white/[0.06] px-1.5 py-0.5 text-zinc-300">{images.length}</span>
+        <div className="flex items-center gap-1 font-mono text-[12px]">
+          <span className="rounded bg-white/[0.06] px-2 py-1 text-zinc-300">{images.length}</span>
           {processing ? (
-            <span className="flex items-center gap-1 rounded bg-accent/10 px-1.5 py-0.5 text-accent">
-              <LoaderCircle className="h-2.5 w-2.5 animate-spin" /> {processing}
+            <span className="flex items-center gap-1 rounded bg-accent/10 px-2 py-1 text-accent">
+              <LoaderCircle className="h-3 w-3 animate-spin" /> {processing}
             </span>
           ) : null}
           {done ? (
-            <span className="flex items-center gap-1 rounded bg-success/10 px-1.5 py-0.5 text-success">
-              <CircleCheck className="h-2.5 w-2.5" /> {done}
+            <span className="flex items-center gap-1 rounded bg-success/10 px-2 py-1 text-success">
+              <CircleCheck className="h-3 w-3" /> {done}
             </span>
           ) : null}
           {failed ? (
-            <span className="flex items-center gap-1 rounded bg-danger/10 px-1.5 py-0.5 text-danger">
-              <TriangleAlert className="h-2.5 w-2.5" /> {failed}
+            <span className="flex items-center gap-1 rounded bg-danger/10 px-2 py-1 text-danger">
+              <TriangleAlert className="h-3 w-3" /> {failed}
             </span>
           ) : null}
         </div>
 
-        <div className="ml-auto flex items-center gap-1.5">
-          {zipLabel ? <span className="font-mono text-[9px] text-accent">{zipLabel}</span> : null}
+        <div className="ml-auto flex items-center gap-2">
+          {zipLabel ? <span className="font-mono text-[12px] text-accent">{zipLabel}</span> : null}
           <Button size="sm" variant="ghost" aria-label="Process all queued images" onClick={() => void runBatch()} disabled={!images.length || busy}>
             {busy ? <LoaderCircle className="h-3 w-3 animate-spin" /> : <Play className="h-3 w-3" />}
             <span className="hidden sm:inline">Process all</span>
@@ -173,7 +174,7 @@ export function Filmstrip() {
             onClick={() => inputRef.current?.click()}
             title="Add images to the batch"
           >
-            <Plus className="h-3.5 w-3.5" />
+            <Plus className="h-4 w-4" />
           </Button>
           <Button
             size="icon-sm"
@@ -184,7 +185,7 @@ export function Filmstrip() {
             title="Clear batch"
             className="text-zinc-500 hover:text-danger"
           >
-            <Trash2 className="h-3.5 w-3.5" />
+            <Trash2 className="h-4 w-4" />
           </Button>
         </div>
 
@@ -219,12 +220,12 @@ export function Filmstrip() {
               onClick={() => inputRef.current?.click()}
               className="flex h-[78px] w-[104px] shrink-0 flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-line-strong bg-ink-850/40 text-zinc-600 transition-colors hover:border-accent/40 hover:text-zinc-300"
             >
-              <Plus className="h-3.5 w-3.5" />
-              <span className="text-[9px]">Add frames</span>
+              <Plus className="h-4 w-4" />
+              <span className="text-[12px]">Add frames</span>
             </button>
 
             {!images.length ? (
-              <div className="flex items-center gap-2 px-2 text-[10px] text-zinc-600">
+              <div className="flex items-center gap-2 px-2 text-[12px] text-zinc-600">
                 <Clock className="h-3 w-3" />
                 Uploaded frames appear here with live status badges.
               </div>

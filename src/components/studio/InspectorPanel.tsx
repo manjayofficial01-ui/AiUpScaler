@@ -47,7 +47,7 @@ function even(value: number) {
  */
 function panelClassName(open: boolean) {
   return cn(
-    "z-40 flex w-[348px] max-w-[92vw] shrink-0 flex-col border-l border-line bg-ink-900/95 backdrop-blur-xl",
+    "z-40 flex w-[384px] max-w-[92vw] shrink-0 flex-col border-l border-line bg-ink-900/95 backdrop-blur-xl",
     "max-lg:fixed max-lg:inset-y-0 max-lg:right-0 max-lg:shadow-panel max-lg:transition-transform max-lg:duration-300",
     open ? "max-lg:translate-x-0" : "max-lg:translate-x-full",
     "lg:static lg:translate-x-0",
@@ -60,7 +60,7 @@ function PanelClose({ onClose }: { onClose: () => void }) {
       type="button"
       onClick={onClose}
       aria-label="Close inspector"
-      className="absolute right-2 top-2 z-10 rounded-md p-1.5 text-zinc-500 transition-colors hover:bg-white/5 hover:text-zinc-200 lg:hidden"
+      className="absolute right-2 top-2 z-10 min-h-11 min-w-11 rounded p-2 text-zinc-500 transition-colors hover:bg-white/5 hover:text-zinc-200 lg:hidden"
     >
       <X className="h-4 w-4" />
     </button>
@@ -92,19 +92,19 @@ export function InspectorPanel() {
             <SlidersHorizontal className="h-4 w-4" />
           </div>
           <p className="text-[12px] font-medium text-zinc-300">Inspector idle</p>
-          <p className="max-w-[230px] text-[11px] leading-relaxed text-zinc-500">
+          <p className="max-w-[230px] text-[12px] leading-relaxed text-zinc-500">
             Drop a frame onto the canvas to unlock presets, engine modes, resolution targets and face recovery.
           </p>
         </div>
         <div className="border-t border-line p-4">
           <AiPanel hasImage={false} />
           <div className="mt-3 rounded-lg border border-line-soft bg-ink-850/60 p-3">
-            <p className="text-[9px] uppercase tracking-[0.16em] text-zinc-600">Engines</p>
-            <div className="mt-2 space-y-2 text-[10px] text-zinc-500">
-              <p className="flex items-center gap-1.5">
+            <p className="text-[12px] uppercase tracking-[0.16em] text-zinc-600">Engines</p>
+            <div className="mt-2 space-y-2 text-[12px] text-zinc-500">
+              <p className="flex items-center gap-2">
                 <ShieldCheck className="h-3 w-3 text-accent" /> Faithful — structure, text and faces preserved
               </p>
-              <p className="flex items-center gap-1.5">
+              <p className="flex items-center gap-2">
                 <WandSparkles className="h-3 w-3 text-creative" /> Creative — generative micro-detail synthesis
               </p>
             </div>
@@ -136,13 +136,13 @@ export function InspectorPanel() {
   return (
     <aside className={panelClassName(inspectorOpen)}>
       <PanelClose onClose={() => setView({ inspectorOpen: false })} />
-      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 py-4">
+      <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4 pb-28 pt-4">
         <div className="flex items-center justify-between">
           <div className="min-w-0">
-            <p className="text-[9px] uppercase tracking-[0.18em] text-zinc-600">Configuration</p>
-            <p className="mt-0.5 truncate text-[11px] font-medium text-zinc-300">
+            <p className="text-[11px] uppercase tracking-[0.18em] text-zinc-500">Configuration</p>
+            <p className="mt-1 truncate text-[13px] font-medium text-zinc-200">
               {preset?.name ?? "Custom recipe"}
-              <span className="ml-1.5 text-[9px] font-normal text-zinc-600">
+              <span className="ml-2 text-[12px] font-normal text-zinc-500">
                 {settings.engine === "faithful" ? "faithful" : "creative"}
               </span>
             </p>
@@ -165,7 +165,7 @@ export function InspectorPanel() {
               type="button"
               onClick={() => patch({ engine: "faithful" })}
               className={cn(
-                "rounded-lg px-2.5 py-2 text-left transition-all",
+                "min-h-11 rounded-lg px-3 py-2 text-left transition-all",
                 settings.engine === "faithful"
                   ? "bg-accent/10 ring-1 ring-accent/35"
                   : "hover:bg-white/[0.04]",
@@ -173,14 +173,14 @@ export function InspectorPanel() {
             >
               <span
                 className={cn(
-                  "flex items-center gap-1.5 text-[11px] font-semibold",
+                  "flex items-center gap-2 text-[13px] font-semibold",
                   settings.engine === "faithful" ? "text-accent" : "text-zinc-300",
                 )}
               >
-                <ShieldCheck className="h-3.5 w-3.5" />
+                <ShieldCheck className="h-4 w-4" />
                 Faithful
               </span>
-              <span className="mt-1 block text-[9px] leading-tight text-zinc-500">
+              <span className="mt-1 block text-[12px] leading-tight text-zinc-500">
                 Preserves structure, text and identity
               </span>
             </button>
@@ -188,7 +188,7 @@ export function InspectorPanel() {
               type="button"
               onClick={() => patch({ engine: "creative" })}
               className={cn(
-                "rounded-lg px-2.5 py-2 text-left transition-all",
+                "min-h-11 rounded-lg px-3 py-2 text-left transition-all",
                 settings.engine === "creative"
                   ? "bg-creative/12 ring-1 ring-creative/40"
                   : "hover:bg-white/[0.04]",
@@ -196,14 +196,14 @@ export function InspectorPanel() {
             >
               <span
                 className={cn(
-                  "flex items-center gap-1.5 text-[11px] font-semibold",
+                  "flex items-center gap-2 text-[13px] font-semibold",
                   settings.engine === "creative" ? "text-creative" : "text-zinc-300",
                 )}
               >
-                <WandSparkles className="h-3.5 w-3.5" />
+                <WandSparkles className="h-4 w-4" />
                 Creative
               </span>
-              <span className="mt-1 block text-[9px] leading-tight text-zinc-500">
+              <span className="mt-1 block text-[12px] leading-tight text-zinc-500">
                 Synthesizes new micro-detail
               </span>
             </button>
@@ -215,30 +215,30 @@ export function InspectorPanel() {
             type="button"
             onClick={() => patchTarget({ mode: "4k" })}
             className={cn(
-              "flex w-full items-center justify-between rounded-lg border px-2.5 py-2 transition-all",
+              "flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2 transition-all",
               target.mode === "4k"
                 ? "border-accent/45 bg-accent/[0.08]"
                 : "border-line bg-ink-850/60 hover:border-line-strong",
             )}
           >
             <span className="flex items-center gap-2">
-              <Sparkles className={cn("h-3.5 w-3.5", target.mode === "4k" ? "text-accent" : "text-zinc-500")} />
+              <Sparkles className={cn("h-4 w-4", target.mode === "4k" ? "text-accent" : "text-zinc-500")} />
               <span className="text-left">
-                <span className="block text-[11px] font-semibold text-zinc-100">4K UHD (3840px)</span>
-                <span className="block text-[9px] text-zinc-500">Auto-calculates the exact scale factor</span>
+                <span className="block text-[13px] font-semibold text-zinc-100">4K UHD (3840px)</span>
+                <span className="block text-[12px] text-zinc-500">Auto-calculates the exact scale factor</span>
               </span>
             </span>
-            {target.mode === "4k" ? <Check className="h-3.5 w-3.5 text-accent" /> : null}
+            {target.mode === "4k" ? <Check className="h-4 w-4 text-accent" /> : null}
           </button>
 
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-4 gap-2">
             {TARGET_STEPS.map((step) => (
               <button
                 key={step.mode}
                 type="button"
                 onClick={() => patchTarget({ mode: step.mode })}
                 className={cn(
-                  "rounded-lg border py-1.5 font-mono text-[11px] transition-all",
+                  "min-h-11 rounded-lg border py-2 font-mono text-[12px] transition-all",
                   target.mode === step.mode
                     ? "border-accent/45 bg-accent/[0.08] text-accent"
                     : "border-line bg-ink-850/60 text-zinc-400 hover:border-line-strong hover:text-zinc-200",
@@ -251,7 +251,7 @@ export function InspectorPanel() {
               type="button"
               onClick={() => patchTarget({ mode: "custom", customW: plan.width, customH: plan.height })}
               className={cn(
-                "rounded-lg border py-1.5 text-[10px] transition-all",
+                "min-h-11 rounded-lg border py-2 text-[12px] transition-all",
                 target.mode === "custom"
                   ? "border-accent/45 bg-accent/[0.08] text-accent"
                   : "border-line bg-ink-850/60 text-zinc-400 hover:border-line-strong hover:text-zinc-200",
@@ -262,7 +262,7 @@ export function InspectorPanel() {
           </div>
 
           {target.mode === "custom" ? (
-            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-1.5">
+            <div className="grid grid-cols-[1fr_auto_1fr] items-end gap-2">
               <NumberInput
                 label="Width"
                 value={target.customW}
@@ -280,7 +280,7 @@ export function InspectorPanel() {
                 aria-pressed={target.lock}
                 aria-label={target.lock ? "LockOpen aspect ratio" : "Lock aspect ratio"}
                 className={cn(
-                  "mb-0.5 grid h-8 w-7 place-items-center rounded-md border transition-colors",
+                  "mb-0.5 grid h-8 w-7 place-items-center rounded border transition-colors",
                   target.lock
                     ? "border-accent/35 bg-accent/10 text-accent"
                     : "border-line bg-ink-850 text-zinc-500",
@@ -302,8 +302,8 @@ export function InspectorPanel() {
             </div>
           ) : null}
 
-          <div className="rounded-lg border border-line bg-ink-950/50 p-2.5">
-            <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
+          <div className="rounded-lg bg-ink-950/40 p-3">
+            <div className="flex items-center justify-between gap-2 font-mono text-[12px]">
               <span className="text-zinc-500">
                 {dims.width} × {dims.height}
               </span>
@@ -313,7 +313,7 @@ export function InspectorPanel() {
               </span>
               <Chip tone="accent">{plan.label}</Chip>
             </div>
-            <div className="mt-1.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 font-mono text-[9px] text-zinc-500">
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[12px] text-zinc-500">
               <span>{formatScale(plan.scale)} scale</span>
               <span>·</span>
               <span>{plan.modelScale}× model</span>
@@ -323,8 +323,8 @@ export function InspectorPanel() {
               <span>{formatMegapixels(plan.width, plan.height)}</span>
             </div>
             {plan.clamped ? (
-              <p className="mt-1.5 flex items-start gap-1 text-[9px] leading-snug text-warn">
-                <TriangleAlert className="mt-[1px] h-2.5 w-2.5 shrink-0" />
+              <p className="mt-2 flex items-start gap-1 text-[12px] leading-snug text-warn">
+                <TriangleAlert className="mt-1 h-3 w-3 shrink-0" />
                 Clamped to studio limits (8192px edge / 40MP).
               </p>
             ) : null}
@@ -376,19 +376,19 @@ export function InspectorPanel() {
               hint="Controls fractal-style texture octaves."
             />
             <label className="block">
-              <span className="mb-1 flex items-center justify-between text-[11px] font-medium text-zinc-400">
+              <span className="mb-1 flex items-center justify-between text-[12px] font-medium text-zinc-400">
                 Guidance prompt
-                <span className="font-mono text-[9px] text-zinc-600">{settings.prompt.length}/180</span>
+                <span className="font-mono text-[12px] text-zinc-600">{settings.prompt.length}/180</span>
               </span>
               <textarea
                 value={settings.prompt}
                 onChange={(event) => patch({ prompt: event.target.value.slice(0, 180) })}
                 placeholder="sharp skin pores, natural fabric weave, studio lighting"
                 rows={2}
-                className="w-full resize-none rounded-lg border border-line bg-ink-950/60 px-2.5 py-2 text-[11px] leading-relaxed text-zinc-200 outline-none transition-colors placeholder:text-zinc-600 focus:border-creative/50"
+                className="w-full resize-none rounded-lg border border-line bg-ink-950/60 px-3 py-2 text-[14px] leading-relaxed text-zinc-200 outline-none transition-colors placeholder:text-zinc-500 focus:border-creative/60"
               />
             </label>
-            <p className="text-[9px] leading-snug text-zinc-600">
+            <p className="text-[12px] leading-snug text-zinc-600">
               The prompt seeds detail synthesis and is forwarded to remote creative models.
             </p>
           </Section>
@@ -397,7 +397,7 @@ export function InspectorPanel() {
         <Section
           title="Face recovery"
           action={
-            <span className="flex items-center gap-1 text-[9px] text-zinc-500">
+            <span className="flex items-center gap-1 text-[12px] text-zinc-500">
               <ScanFace className="h-3 w-3" />
               {image.faces.length} mapped
             </span>
@@ -418,8 +418,8 @@ export function InspectorPanel() {
           />
           {conflict ? (
             <div className="flex gap-2 rounded-lg border border-warn/25 bg-warn/[0.07] p-2">
-              <TriangleAlert className="mt-[1px] h-3 w-3 shrink-0 text-warn" />
-              <p className="text-[10px] leading-snug text-warn/90">
+              <TriangleAlert className="mt-1 h-3 w-3 shrink-0 text-warn" />
+              <p className="text-[12px] leading-snug text-warn/90">
                 Face recovery is paused above 60 creativity to avoid generative drift. Lower creativity to
                 re-enable it.
               </p>
@@ -429,8 +429,8 @@ export function InspectorPanel() {
       </div>
 
       <div className="shrink-0 border-t border-line bg-ink-900/95 p-3">
-        <div className="mb-2 flex items-center justify-between font-mono text-[10px] text-zinc-500">
-          <span className="flex items-center gap-1.5">
+        <div className="mb-2 flex items-center justify-between font-mono text-[11px] text-zinc-400">
+          <span className="flex items-center gap-2">
             <span className="h-1.5 w-1.5 rounded-full bg-accent/70" />
             est. {formatDuration(estimate)}
           </span>
@@ -440,7 +440,7 @@ export function InspectorPanel() {
         </div>
 
         {processing ? (
-          <div className="flex gap-1.5">
+          <div className="flex gap-2">
             <Button variant="secondary" size="lg" className="flex-1" disabled>
               <LoaderCircle className="h-4 w-4 animate-spin text-accent" />
               {Math.round(image.progress)}% processing
@@ -458,13 +458,13 @@ export function InspectorPanel() {
           >
             <Sparkles className="h-4 w-4" />
             {primaryLabel}
-            <span className="ml-auto rounded bg-ink-950/12 px-1.5 py-0.5 font-mono text-[10px] text-ink-950/70">
+            <span className="ml-auto rounded bg-ink-950/12 px-2 py-1 font-mono text-[12px] text-ink-950/70">
               {formatScale(plan.scale)}
             </span>
           </Button>
         )}
 
-        <div className="mt-2 flex items-center justify-between text-[9px] text-zinc-600">
+        <div className="mt-2 flex items-center justify-between text-[11px] text-zinc-500">
           <span className="truncate">Settings are stored per frame</span>
           {image.durationMs ? (
             <span className="font-mono text-zinc-500">last render {formatDuration(image.durationMs)}</span>

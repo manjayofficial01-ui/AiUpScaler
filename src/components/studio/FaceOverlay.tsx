@@ -16,7 +16,7 @@ export function FaceOverlay({ faces }: { faces: FaceBox[] }) {
             height: `${face.h * 100}%`,
           }}
         >
-          <span className="absolute -top-[18px] left-0 whitespace-nowrap rounded-sm bg-info/20 px-1.5 py-[1px] font-mono text-[9px] font-semibold tracking-wide text-info">
+          <span className="absolute -top-[18px] left-0 whitespace-nowrap rounded-sm bg-info/20 px-2 py-1 font-mono text-[12px] font-semibold tracking-wide text-info">
             face {index + 1}
           </span>
           <span className="absolute -left-px -top-px h-2 w-2 border-l border-t border-info" />
@@ -26,7 +26,7 @@ export function FaceOverlay({ faces }: { faces: FaceBox[] }) {
         </div>
       ))}
       {faces.length === 0 ? (
-        <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full border border-line bg-ink-950/85 px-2.5 py-1 text-[10px] text-zinc-400">
+        <div className="absolute left-1/2 top-3 -translate-x-1/2 rounded-full border border-line bg-ink-950/85 px-3 py-1 text-[12px] text-zinc-400">
           No face regions detected
         </div>
       ) : null}

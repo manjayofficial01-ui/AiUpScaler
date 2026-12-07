@@ -25,24 +25,24 @@ export function ProcessingOverlay() {
   const progress = Math.min(99, Math.max(2, image.progress));
 
   return (
-    <div className="pointer-events-none absolute bottom-5 left-1/2 z-30 w-[360px] max-w-[calc(100%-32px)] -translate-x-1/2 animate-slide-up">
+    <div className="pointer-events-none absolute bottom-6 left-1/2 z-30 w-[384px] max-w-[calc(100%-32px)] -translate-x-1/2 animate-slide-up">
       <div
         onPointerDown={(event) => event.stopPropagation()}
         className="pointer-events-auto overflow-hidden rounded-xl border border-line bg-ink-850/95 shadow-panel backdrop-blur-xl"
       >
-        <div className="flex items-center justify-between border-b border-line-soft px-3.5 py-2.5">
+        <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="relative flex h-1.5 w-1.5">
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-70" />
               <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
             </span>
-            <span className="text-[11px] font-semibold tracking-wide text-zinc-200">Rendering</span>
-            <span className="font-mono text-[10px] text-zinc-500">
+            <span className="text-[12px] font-semibold tracking-wide text-zinc-200">Rendering</span>
+            <span className="font-mono text-[12px] text-zinc-500">
               {image.provider ?? "demo"} · {image.resultWidth ? "" : `${image.width}px source`}
             </span>
           </div>
           <div className="flex items-center gap-2">
-            <span className="tabular font-mono text-[11px] font-semibold text-accent">{Math.round(progress)}%</span>
+            <span className="tabular font-mono text-[12px] font-semibold text-accent">{Math.round(progress)}%</span>
             <Button
               size="icon-sm"
               variant="ghost"
@@ -50,7 +50,7 @@ export function ProcessingOverlay() {
               className="text-zinc-500 hover:text-danger"
               onClick={() => void cancelUpscale(image.id)}
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -62,7 +62,7 @@ export function ProcessingOverlay() {
           />
         </div>
 
-        <ul className="grid grid-cols-2 gap-x-3 gap-y-2 px-3.5 py-3">
+        <ul className="grid grid-cols-2 gap-x-3 gap-y-2 px-4 py-3">
           {steps.map((step, index) => {
             const done = index < currentIndex || image.status === "done";
             const active = index === currentIndex;
@@ -70,7 +70,7 @@ export function ProcessingOverlay() {
               <li key={step.id} className="flex items-center gap-2">
                 <span
                   className={cn(
-                    "grid h-4 w-4 place-items-center rounded-full border text-[8px]",
+                    "grid h-4 w-4 place-items-center rounded-full border text-[12px]",
                     done
                       ? "border-accent/40 bg-accent/15 text-accent"
                       : active
@@ -79,16 +79,16 @@ export function ProcessingOverlay() {
                   )}
                 >
                   {done ? (
-                    <Check className="h-2.5 w-2.5" />
+                    <Check className="h-3 w-3" />
                   ) : active ? (
-                    <LoaderCircle className="h-2.5 w-2.5 animate-spin" />
+                    <LoaderCircle className="h-3 w-3 animate-spin" />
                   ) : (
                     <span className="h-1 w-1 rounded-full bg-current" />
                   )}
                 </span>
                 <span
                   className={cn(
-                    "truncate text-[10px]",
+                    "truncate text-[12px]",
                     done ? "text-zinc-400" : active ? "font-medium text-zinc-100" : "text-zinc-600",
                   )}
                 >

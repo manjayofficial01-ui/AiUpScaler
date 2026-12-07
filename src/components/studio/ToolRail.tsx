@@ -34,7 +34,7 @@ export function ToolRail() {
 
   return (
     <div className="pointer-events-none absolute left-3 top-1/2 z-30 -translate-y-1/2">
-      <div className="pointer-events-auto flex w-[42px] flex-col items-center gap-0.5 rounded-xl border border-line bg-ink-850/92 p-1 shadow-float backdrop-blur-xl">
+      <div className="pointer-events-auto flex w-14 flex-col items-center gap-1 rounded-xl border border-line bg-ink-850/92 p-1 shadow-float backdrop-blur-xl">
         {VIEW_MODES.map((mode) => {
           const Icon = mode.icon;
           return (
@@ -75,7 +75,7 @@ export function ToolRail() {
               disabled={disabled}
               onClick={() => zoomTo(entry.value)}
               className={cn(
-                "h-6 w-8 rounded font-mono text-[9px] transition-colors disabled:opacity-40",
+                "min-h-11 min-w-11 rounded-lg font-mono text-[12px] transition-colors disabled:opacity-40",
                 !fit && Math.abs(zoom - entry.value) < 0.01
                   ? "bg-white/[0.08] text-accent"
                   : "text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-200",

@@ -135,10 +135,10 @@ function CropOverlay({
         }}
       />
 
-      <span className="pointer-events-none absolute left-2 top-2 rounded bg-ink-950/85 px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-accent">
+      <span className="pointer-events-none absolute left-2 top-2 rounded bg-ink-950/85 px-2 py-1 font-mono text-[12px] uppercase tracking-wider text-accent">
         Crop {aspect}
       </span>
-      <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-ink-950/85 px-1.5 py-0.5 font-mono text-[9px] text-accent/80">
+      <span className="pointer-events-none absolute bottom-2 right-2 rounded bg-ink-950/85 px-2 py-1 font-mono text-[12px] text-accent/80">
         {Math.round(crop.w * 100)}% · {Math.round(crop.h * 100)}%
       </span>
     </div>
@@ -375,7 +375,7 @@ export function Viewport() {
               >
                 {overlays}
               </ImagePane>
-              <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-white/10 bg-ink-950/75 px-2 py-0.5 text-[9px] font-medium uppercase tracking-[0.14em] text-zinc-400">
+              <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-white/10 bg-ink-950/75 px-2 py-1 text-[12px] font-medium uppercase tracking-[0.14em] text-zinc-400">
                 Original
               </span>
             </div>
@@ -387,7 +387,7 @@ export function Viewport() {
                 offset={offset}
                 scale={scale}
               />
-              <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-accent/30 bg-accent/12 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-accent">
+              <span className="pointer-events-none absolute left-2 top-2 rounded-full border border-accent/30 bg-accent/12 px-2 py-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-accent">
                 {showResult ? "4K upscaled" : "Awaiting upscale"}
               </span>
             </div>
@@ -414,7 +414,7 @@ export function Viewport() {
                 {overlays}
               </div>
             </div>
-            <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded-full border border-white/10 bg-ink-950/75 px-2.5 py-1 text-[10px] font-medium text-zinc-300 backdrop-blur">
+            <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 rounded-full border border-white/10 bg-ink-950/75 px-3 py-1 text-[12px] font-medium text-zinc-300 backdrop-blur">
               <span
                 className={cn("h-1.5 w-1.5 rounded-full", showOriginal || !showResult ? "bg-zinc-500" : "bg-accent")}
               />
@@ -435,12 +435,12 @@ export function Viewport() {
         ) : null}
 
         {viewMode === "split" && (!showResult || showOriginal) ? (
-          <span className="pointer-events-none absolute right-3 top-3 rounded-full border border-line bg-ink-950/80 px-2.5 py-1 text-[10px] text-zinc-400">
+          <span className="pointer-events-none absolute right-3 top-3 hidden rounded-full border border-line bg-ink-950/80 px-3 py-1 text-[12px] text-zinc-400 sm:block">
             {status === "processing" ? "Rendering preview" : "Run an upscale to compare"}
           </span>
         ) : null}
 
-        <div className="pointer-events-none absolute bottom-3 left-16 z-20 flex items-center gap-2 rounded-lg border border-line bg-ink-950/75 px-2 py-1 font-mono text-[10px] text-zinc-500 backdrop-blur">
+        <div className="pointer-events-none absolute bottom-3 left-16 z-20 flex items-center gap-2 rounded-lg border border-line bg-ink-950/75 px-2 py-1 font-mono text-[12px] text-zinc-500 backdrop-blur">
           <span className="text-zinc-300">{Math.round(scale * 100)}%</span>
           <span className="h-3 w-px bg-line" />
           <span>
@@ -465,17 +465,17 @@ export function Viewport() {
         {cropTool ? (
           <div
             onPointerDown={(event) => event.stopPropagation()}
-            className="absolute bottom-3 left-1/2 z-30 -translate-x-1/2 rounded-xl border border-line bg-ink-850/95 p-1.5 shadow-panel backdrop-blur animate-slide-up"
+            className="no-scrollbar absolute bottom-3 left-1/2 z-30 max-w-[calc(100vw-16px)] -translate-x-1/2 overflow-x-auto rounded-xl border border-line bg-ink-850/95 p-2 shadow-panel backdrop-blur animate-slide-up"
           >
             <div className="flex items-center gap-1">
-              <span className="px-1.5 text-[9px] uppercase tracking-[0.16em] text-zinc-500">Aspect</span>
+              <span className="hidden px-2 text-[12px] uppercase tracking-[0.16em] text-zinc-500 sm:inline">Aspect</span>
               {ASPECTS.map((aspect) => (
                 <button
                   key={aspect.id}
                   type="button"
                   onClick={() => setCropAspect(image.id, aspect.id)}
                   className={cn(
-                    "rounded px-2 py-1 font-mono text-[10px] transition-colors",
+                    "min-h-11 rounded px-2 py-1 font-mono text-[12px] transition-colors",
                     image.cropAspect === aspect.id
                       ? "bg-accent/15 text-accent"
                       : "text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100",
@@ -507,8 +507,8 @@ export function Viewport() {
         ) : null}
         {status === "processing" && !image.resultUrl ? (
           <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-            <div className="flex items-center gap-2 rounded-full border border-line bg-ink-900/85 px-3 py-1.5 text-[11px] text-zinc-300 backdrop-blur">
-              <LoaderCircle className="h-3.5 w-3.5 animate-spin text-accent" />
+            <div className="flex items-center gap-2 rounded-full border border-line bg-ink-900/85 px-3 py-2 text-[12px] text-zinc-300 backdrop-blur">
+              <LoaderCircle className="h-4 w-4 animate-spin text-accent" />
               Building {plan?.width}×{plan?.height} render
             </div>
           </div>

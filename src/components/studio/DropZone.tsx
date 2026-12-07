@@ -38,7 +38,7 @@ export function DropZone() {
   return (
     <div className="absolute inset-0 flex items-center justify-center p-6">
       <div className="w-full max-w-[560px] animate-fade-in rounded-2xl border border-dashed border-line-strong bg-ink-900/55 p-8 text-center backdrop-blur-sm">
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-ink-850 shadow-float">
+        <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-ink-850 shadow-float">
           <ImagePlus className="h-6 w-6 text-accent" />
         </div>
 
@@ -74,8 +74,8 @@ export function DropZone() {
           }}
         />
 
-        <div className="mt-7 border-t border-line-soft pt-5">
-          <p className="mb-3 text-[9px] uppercase tracking-[0.18em] text-zinc-600">Or try a sample frame</p>
+        <div className="mt-8 border-t border-line-soft pt-6">
+          <p className="mb-3 text-[12px] uppercase tracking-[0.18em] text-zinc-600">Or try a sample frame</p>
           <div className="flex items-center justify-center gap-3">
             {SAMPLES.map((sample) => (
               <button
@@ -90,18 +90,18 @@ export function DropZone() {
                   alt=""
                   className="h-full w-full object-cover opacity-85 transition-opacity group-hover:opacity-100"
                 />
-                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-ink-950/95 to-transparent px-1.5 pb-1 pt-3 text-[9px] font-medium text-zinc-200">
+                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-ink-950/95 to-transparent px-2 pb-1 pt-3 text-[12px] font-medium text-zinc-200">
                   {sample.label}
-                  {loadingSample === sample.label ? <LoaderCircle className="h-2.5 w-2.5 animate-spin text-accent" /> : null}
+                  {loadingSample === sample.label ? <LoaderCircle className="h-3 w-3 animate-spin text-accent" /> : null}
                 </span>
               </button>
             ))}
           </div>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5 font-mono text-[9px] uppercase tracking-wider text-zinc-600">
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2 font-mono text-[12px] uppercase tracking-wider text-zinc-600">
           {["PNG", "JPG", "WebP", "AVIF", "GIF", "SVG", "HEIC", "TIFF"].map((format) => (
-            <span key={format} className="rounded border border-line bg-white/[0.03] px-1.5 py-0.5">
+            <span key={format} className="rounded border border-line bg-white/[0.03] px-2 py-1">
               {format}
             </span>
           ))}

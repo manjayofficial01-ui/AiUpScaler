@@ -17,11 +17,11 @@ export function Section({
   className?: string;
 }) {
   return (
-    <section className={cn("space-y-2.5 border-t border-line-soft pt-4 first:border-0 first:pt-0", className)}>
+    <section className={cn("mt-6 space-y-3 border-t border-line-soft pt-6 first:mt-0 first:border-0 first:pt-0", className)}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-baseline gap-2">
-          <h2 className="text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-500">{title}</h2>
-          {hint ? <span className="text-[9px] text-zinc-600">{hint}</span> : null}
+          <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.16em] text-zinc-400">{title}</h2>
+          {hint ? <span className="text-[12px] text-zinc-600">{hint}</span> : null}
         </div>
         {action}
       </div>
