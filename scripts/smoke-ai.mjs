@@ -41,7 +41,7 @@ async function studio(path, init) {
 
 /* ------------------------------- Mock OpenAI server ------------------------------- */
 
-const tinyPngBase64 = readFileSync(new URL("../public/samples/portrait.jpg", import.meta.url)).toString("base64");
+const tinyPngBase64 = readFileSync(new URL("../scripts/fixtures/portrait.jpg", import.meta.url)).toString("base64");
 let chatCalls = 0;
 let editCalls = 0;
 let sawAuthHeader = false;
@@ -163,7 +163,7 @@ await check("models GET auto-fetches and filters", async () => {
 });
 
 await check("analyze returns clamped settings (smart context)", async () => {
-  const image = `data:image/jpeg;base64,${readFileSync(new URL("../public/samples/architecture.jpg", import.meta.url)).toString("base64")}`;
+  const image = `data:image/jpeg;base64,${readFileSync(new URL("../scripts/fixtures/architecture.jpg", import.meta.url)).toString("base64")}`;
   const { status, json } = await studio("/api/ai/analyze", {
     method: "POST",
     body: JSON.stringify({ image, mime: "image/jpeg", width: 1248, height: 832 }),
@@ -213,19 +213,19 @@ await check("envelope and status never leak the mock endpoint or key", async () 
   return "masked";
 });
 
-await check("demo engine still works when explicitly pinned", async () => {
+await check("on-device engine still works when explicitly pinned", async () => {
   const { status, json } = await studio("/api/upscale", {
     method: "POST",
     body: JSON.stringify({
-      provider: "demo",
+      provider: "ondevice",
       engine: "faithful",
       settings: {},
       source: { name: "smoke.jpg", mime: "image/jpeg", width: 1248, height: 832 },
     }),
   });
   expect(status === 201, `status ${status}`);
-  expect(json.job.provider === "demo", `provider ${json.job?.provider}`);
-  return "demo fallback intact";
+  expect(json.job.provider === "ondevice", `provider ${json.job?.provider}`);
+  return "on-device fallback intact";
 });
 
 mock.close();

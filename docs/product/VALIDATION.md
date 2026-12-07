@@ -64,7 +64,7 @@ Follow-up to the 2026-12-06 audit (same day). All fixes re-verified with the sam
 - Smart context analyzed via vision chat; suggestion JSON is server-side clamped (numbers, enums, prompt length) before reaching the store.
 - MCP server (stdio, zero deps): 6 tools; fixed an exit-before-drain bug where in-flight tool calls were killed when stdin closed (found by probe, observed: only initialize responded).
 - Security: API keys masked in every response, raw key never serialized (unit-asserted); runtime keys live in process memory only; blank-key re-save keeps the stored secret for the same endpoint.
-- smoke-api now pins `provider: "demo"` for on-device checks — auto resolution legitimately prefers a configured AI provider (observed on this machine, which carries real `OPENAI_*` env vars).
+- provider pinned `provider: "ondevice"` for on-device checks — auto resolution legitimately prefers a configured AI provider (observed on this machine, which carries real `OPENAI_*` env vars).
 
 ## Custom OpenAI-compatible preset (v1.2.0)
 

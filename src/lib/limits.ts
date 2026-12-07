@@ -5,7 +5,7 @@
  * count limit, and no format gate beyond what the browser can decode. The
  * renderer clamps output gracefully to browser canvas ceilings (see
  * `resolution.ts`). The remote-upload path carries a server stability guard
- * only (`LUMINA_MAX_UPLOAD_MB`, default 512 MB) — the on-device demo engine
+ * only (`LUMINA_MAX_UPLOAD_MB`, default 512 MB) — the on-device engine
  * never uploads the image at all.
  */
 

@@ -1,4 +1,4 @@
-import { AiConfigError, normalizeAiConfig, type AiConfigInput, type AiConfigPublic } from "@/lib/ai/config";
+import { normalizeAiConfig, type AiConfigInput, type AiConfigPublic } from "@/lib/ai/config";
 
 /**
  * Runtime AI provider configuration.
@@ -50,19 +50,33 @@ export function getAiConfigSource(): "runtime" | "env" | "none" {
 }
 
 export function setAiConfig(raw: unknown): AiConfigInput {
-  const previous = state().override;
-  try {
-    return commit(raw);
-  } catch (error) {
-    // A blank key over a configured endpoint is not an error: re-save of model
-    // picks or preset changes must not require re-pasting the secret.
-    const input = (raw ?? {}) as Record<string, unknown>;
-    const blankKey = !input.apiKey || (typeof input.apiKey === "string" && !input.apiKey.trim());
-    if (error instanceof AiConfigError && blankKey && previous?.apiKey && previous.baseUrl) {
-      return commit({ ...input, apiKey: previous.apiKey, baseUrl: input.baseUrl ?? previous.baseUrl });
-    }
-    throw error;
+  const input = { ...((raw ?? {}) as Record<string, unknown>) };
+  const previous = state().override ?? envConfig();
+  const blankKey = !input.apiKey || (typeof input.apiKey === "string" && !input.apiKey.trim());
+
+  // Re-saving a model/preset pick must not require re-pasting the secret.
+  // Reuse the current key only when the endpoint is unchanged; switching from
+  // OpenRouter to OpenAI must not silently send the OpenRouter key.
+  if (blankKey && previous?.apiKey) {
+    const normalizeUrl = (value: string) => {
+      let candidate = value.trim();
+      if (!/^https?:\/\//i.test(candidate)) candidate = `http://${candidate}`;
+      try {
+        const url = new URL(candidate);
+        return url.origin + (url.pathname === "/" ? "" : url.pathname.replace(/\/$/, ""));
+      } catch {
+        return candidate.replace(/\/$/, "");
+      }
+    };
+    const requestedBaseUrl = typeof input.baseUrl === "string" ? input.baseUrl.trim() : "";
+    const requestedPreset = typeof input.preset === "string" ? input.preset : previous.preset;
+    const sameEndpoint = requestedBaseUrl
+      ? normalizeUrl(requestedBaseUrl) === normalizeUrl(previous.baseUrl)
+      : requestedPreset === previous.preset;
+    if (sameEndpoint) input.apiKey = previous.apiKey;
   }
+
+  return commit(input);
 }
 
 function commit(raw: unknown): AiConfigInput {

@@ -28,8 +28,8 @@ const plan: ResolutionPlan = {
 
 function newJob(mode: "client" | "remote" = "client") {
   return createJob({
-    provider: mode === "client" ? "demo" : "local",
-    providerLabel: mode === "client" ? "Demo" : "Local",
+    provider: mode === "client" ? "ondevice" : "local",
+    providerLabel: mode === "client" ? "On-Device" : "Local",
     mode,
     engine: "faithful",
     plan,

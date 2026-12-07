@@ -1,7 +1,7 @@
 import { getAiConfig, cachedModels } from "../ai-config";
-import { demoProvider } from "./demo";
 import { falProvider } from "./fal";
 import { localProvider } from "./local";
+import { onDeviceProvider } from "./ondevice";
 import { createOpenAiCompatProvider, createOpenAiRuntime } from "./openai-compat";
 import { replicateProvider } from "./replicate";
 import type { UpscaleProvider } from "./types";
@@ -21,31 +21,28 @@ export const PROVIDERS: UpscaleProvider[] = [
   replicateProvider,
   falProvider,
   localProvider,
-  demoProvider,
+  onDeviceProvider,
 ];
 
 export function resolveProvider(requested?: string): UpscaleProvider {
-  if (process.env.DEMO_MODE === "1") return demoProvider;
-
   const forced = (process.env.UPSCALE_PROVIDER || "").trim().toLowerCase();
   const id = (requested || forced || "auto").toLowerCase();
-
-  if (id === "demo") return demoProvider;
 
   if (id !== "auto") {
     const provider = PROVIDERS.find((entry) => entry.id === id);
     if (provider?.available()) return provider;
     // Requested provider unavailable → transparent fallback.
-    return demoProvider;
+    return onDeviceProvider;
   }
 
   // OpenAI-compatible endpoints win the auto slot when configured (any key or
-  // base URL), so a configured provider is never silently shadowed by demo.
+  // base URL), so a configured provider is never silently shadowed by the
+  // on-device engine.
   if (openAiCompatProvider.available()) return openAiCompatProvider;
   if (replicateProvider.available()) return replicateProvider;
   if (falProvider.available()) return falProvider;
   if (localProvider.available()) return localProvider;
-  return demoProvider;
+  return onDeviceProvider;
 }
 
 export function providerCatalog() {

@@ -38,7 +38,7 @@ export function ProcessingOverlay() {
             </span>
             <span className="text-[12px] font-semibold tracking-wide text-zinc-200">Rendering</span>
             <span className="font-mono text-[12px] text-zinc-500">
-              {image.provider ?? "demo"} · {image.resultWidth ? "" : `${image.width}px source`}
+              {image.provider ?? "ondevice"} · {image.resultWidth ? "" : `${image.width}px source`}
             </span>
           </div>
           <div className="flex items-center gap-2">

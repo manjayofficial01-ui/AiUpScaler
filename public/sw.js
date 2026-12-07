@@ -6,7 +6,7 @@
  * build assets. API routes and documents are always fetched live — the
  * studio is local-first, not offline-shell.
  */
-const CACHE = "ai-upscaler-static-v2";
+const CACHE = "ai-upscaler-static-v3";
 
 self.addEventListener("install", () => {
   self.skipWaiting();
@@ -35,8 +35,7 @@ self.addEventListener("fetch", (event) => {
   // Cache-first only for immutable build output and static assets.
   const cacheable =
     url.pathname.startsWith("/_next/static/") ||
-    url.pathname === "/icon.svg" ||
-    url.pathname.startsWith("/samples/");
+    url.pathname === "/icon.svg";
 
   if (!cacheable) return;
 

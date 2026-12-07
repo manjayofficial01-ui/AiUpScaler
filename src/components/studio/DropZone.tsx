@@ -1,39 +1,13 @@
 "use client";
 
-import { FolderOpen, ImagePlus, LoaderCircle, Sparkles } from "lucide-react";
-import { useRef, useState } from "react";
+import { FolderOpen, ImagePlus, Sparkles } from "lucide-react";
+import { useRef } from "react";
 import { useStudio } from "@/lib/store";
-import { toast } from "@/lib/toast";
 import { Button } from "@/components/ui/button";
-
-const SAMPLES = [
-  { src: "/samples/portrait.jpg", name: "portrait-session.jpg", label: "Portrait" },
-  { src: "/samples/architecture.jpg", name: "architecture-detail.jpg", label: "Architecture" },
-];
 
 export function DropZone() {
   const addFiles = useStudio((state) => state.addFiles);
   const inputRef = useRef<HTMLInputElement>(null);
-  const [loadingSample, setLoadingSample] = useState<string | null>(null);
-
-  const loadSample = async (sample: (typeof SAMPLES)[number]) => {
-    setLoadingSample(sample.label);
-    try {
-      const response = await fetch(sample.src);
-      if (!response.ok) throw new Error("missing");
-      const blob = await response.blob();
-      const file = new File([blob], sample.name, { type: blob.type || "image/jpeg" });
-      await addFiles([file]);
-    } catch {
-      toast({
-        variant: "error",
-        title: "Sample unavailable",
-        description: "Drop your own image instead — any format your browser can decode.",
-      });
-    } finally {
-      setLoadingSample(null);
-    }
-  };
 
   return (
     <div className="absolute inset-0 flex items-center justify-center p-6">
@@ -73,31 +47,6 @@ export function DropZone() {
             event.target.value = "";
           }}
         />
-
-        <div className="mt-8 border-t border-line-soft pt-6">
-          <p className="mb-3 text-[12px] uppercase tracking-[0.18em] text-zinc-600">Or try a sample frame</p>
-          <div className="flex items-center justify-center gap-3">
-            {SAMPLES.map((sample) => (
-              <button
-                key={sample.src}
-                type="button"
-                onClick={() => void loadSample(sample)}
-                className="group relative h-[66px] w-[104px] overflow-hidden rounded-lg border border-line bg-ink-850 transition-all hover:border-accent/50"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={sample.src}
-                  alt=""
-                  className="h-full w-full object-cover opacity-85 transition-opacity group-hover:opacity-100"
-                />
-                <span className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-ink-950/95 to-transparent px-2 pb-1 pt-3 text-[12px] font-medium text-zinc-200">
-                  {sample.label}
-                  {loadingSample === sample.label ? <LoaderCircle className="h-3 w-3 animate-spin text-accent" /> : null}
-                </span>
-              </button>
-            ))}
-          </div>
-        </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-2 font-mono text-[12px] uppercase tracking-wider text-zinc-600">
           {["PNG", "JPG", "WebP", "AVIF", "GIF", "SVG", "HEIC", "TIFF"].map((format) => (

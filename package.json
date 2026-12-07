@@ -1,6 +1,6 @@
 {
   "name": "ai-upscaler",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "private": true,
   "description": "Ai_UpScaler — local-first AI image upscaler studio. Faithful and creative engines, exact-4K planning, batch queue, 300 DPI export, OpenAI-compatible providers, MCP server.",
   "scripts": {

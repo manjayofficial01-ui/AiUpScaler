@@ -119,7 +119,7 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
       title="AI provider"
       action={
         <Chip tone={configured ? "accent" : "neutral"}>
-          {configured ? (aiConfig?.source === "runtime" ? "runtime" : "env") : "demo"}
+          {configured ? (aiConfig?.source === "runtime" ? "runtime" : "env") : "on-device"}
         </Chip>
       }
       hint="OpenAI-compatible"
@@ -216,7 +216,7 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
         <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg bg-ink-950/40 px-3 py-2">
           <span className="text-[12px] text-zinc-300">
             Use this provider for upscale jobs
-            <span className="block text-[12px] text-zinc-500">Off = studio auto-select (demo unless configured)</span>
+            <span className="block text-[12px] text-zinc-500">Off = studio auto-select (on-device engine unless configured)</span>
           </span>
           <Switch
             checked={preferredProvider === "openai-compat"}

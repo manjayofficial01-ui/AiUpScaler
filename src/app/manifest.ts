@@ -8,7 +8,7 @@ import { APP_NAME, APP_VERSION } from "@/lib/app-info";
  * Web app manifest — makes the studio installable from any modern browser
  * (Chrome/Edge "Install app", iOS "Add to Home Screen"). The studio itself
  * runs entirely on-device, so an installed copy works offline for the
- * default demo engine.
+ * default on-device engine.
  */
 type ManifestWithVersion = MetadataRoute.Manifest & { version?: string };
 

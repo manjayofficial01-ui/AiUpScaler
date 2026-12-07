@@ -21,7 +21,9 @@ const CHROME =
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** Click the Portrait sample until the studio registers the frame. */
+const FIXTURE = resolve("scripts/fixtures/portrait.jpg");
+
+/** Upload the fixture image until the studio registers the frame. */
 async function loadSample(page) {
   for (let attempt = 0; attempt < 8; attempt += 1) {
     const loaded = await page
@@ -31,10 +33,10 @@ async function loadSample(page) {
       .then(() => true)
       .catch(() => false);
     if (loaded) return;
-    await page.getByRole("button", { name: "Portrait", exact: false }).first().click();
+    await page.locator('input[type="file"]').first().setInputFiles(FIXTURE);
     await wait(1500);
   }
-  throw new Error("sample frame never loaded — hydration or click failure");
+  throw new Error("fixture frame never loaded — hydration or upload failure");
 }
 
 const MEASURE = () => {
@@ -333,7 +335,7 @@ const run = async () => {
   await page.screenshot({ path: `${OUT}/desktop-loaded.png` });
   report.desktop.measurements = await page.evaluate(MEASURE);
 
-  // Kick off an upscale (demo engine, on-device)
+  // Kick off an upscale (on-device engine)
   await page.getByRole("button", { name: /Upscale to 4K/i }).first().click();
   await wait(500);
   await page.screenshot({ path: `${OUT}/desktop-processing.png` });

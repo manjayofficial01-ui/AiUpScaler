@@ -108,7 +108,7 @@ export function TopBar() {
               configError ? "bg-danger" : provider?.mode === "remote" ? "bg-info" : "bg-accent",
             )}
           />
-          <span className="font-medium">{configError ? "API offline" : (provider?.label ?? "Demo engine")}</span>
+          <span className="font-medium">{configError ? "API offline" : (provider?.label ?? "On-Device engine")}</span>
           {!configError && provider?.mode === "remote" ? <Chip tone="info">remote</Chip> : null}
         </div>
 

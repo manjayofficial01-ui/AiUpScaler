@@ -4,7 +4,7 @@ A dark studio workspace for restoring and upscaling images to exact 4K, with fai
 generative engines, a batch queue and 300 DPI print export.
 
 **Live app:** [https://ai-upscaler-vibe-coder17.vercel.app](https://ai-upscaler-vibe-coder17.vercel.app) —
-no account, no API key, the demo engine runs on-device in your browser.
+no account, no API key, the on-device engine runs in your browser.
 
 ![Ai_UpScaler studio — before/after split view of a 4K upscale](docs/screenshots/studio-workspace.png)
 
@@ -20,8 +20,8 @@ npm run smoke      # API contract checks against a running server (add --heavy f
 npm run smoke:ai   # offline AI-provider end-to-end (spins up a mock OpenAI server)
 ```
 
-No API keys are needed. With no credentials configured, Lumina runs its **demo engine**, which
-performs real pixel work on-device (see [Engines](#engines)).
+No API keys are needed. With no credentials configured, Lumina runs its **on-device engine**, which
+performs real pixel work in your browser (see [Engines](#engines)).
 
 ---
 
@@ -64,7 +64,7 @@ src/
 │     ├─ PresetGrid.tsx              Quick preset tiles
 │     ├─ Filmstrip.tsx               Batch queue, statuses, process all, ZIP
 │     ├─ ExportMenu.tsx              Format, quality, 300 DPI, batch export
-│     ├─ DropZone.tsx                Upload surface + sample frames
+│     ├─ DropZone.tsx                Upload surface
 │     └─ FaceOverlay.tsx             Face region map
 └─ lib/
    ├─ types.ts                       Shared domain types
@@ -79,7 +79,7 @@ src/
    └─ server/
       ├─ jobs.ts                     Job registry, phases, envelopes
       ├─ validate.ts                 Request normalisation and limits
-      └─ providers/                  demo, replicate, fal, local + registry
+      └─ providers/                  on-device, replicate, fal, local + registry
 ```
 
 ## Engines
@@ -94,10 +94,10 @@ local-contrast (HDR) expansion and fractality octaves, blended back toward the s
 **Face recovery** maps face regions on-device (skin-chroma segmentation + connected components) and
 re-details them separately. It is force-paused above 60 creativity to prevent generative drift.
 
-### Demo engine (default)
+### On-Device engine (default)
 
-There is no GPU in this host, so the demo provider validates the plan server-side and executes the
-pipeline **on-device**:
+With no credentials configured, the on-device provider validates the plan server-side and executes
+the pipeline **in your browser**:
 
 1. **Analyzing** — crop + source preparation.
 2. **Upscaling** — progressive 2× resampling steps (Lanczos-class) to the exact target, or
@@ -121,8 +121,8 @@ Set any of the following to route jobs through a hosted provider. The adapter pa
 | `OPENAI_API_KEY` / `OPENAI_BASE_URL` | OpenAI-compatible | Any `/v1` endpoint: OpenAI, Gemini, OpenRouter, Groq, Together, Ollama, LM Studio, vLLM, or any custom OpenAI-compatible service |
 
 When several credentials are present, the studio prefers the OpenAI-compatible
-provider (configurable in the AI panel), then Replicate, Fal, local — and demo
-only when nothing is configured. `UPSCALE_PROVIDER` pins one explicitly.
+provider (configurable in the AI panel), then Replicate, Fal, local — and the
+on-device engine only when nothing is configured. `UPSCALE_PROVIDER` pins one explicitly.
 
 ```
 POST $LOCAL_INFERENCE_URL
@@ -299,8 +299,8 @@ Deployment notes:
 
 - **Live instance:** https://ai-upscaler-vibe-coder17.vercel.app
 
-- **No environment variables are required.** With no credentials the studio serves the demo
-  engine, which runs entirely on-device — that is the recommended public deployment.
+- **No environment variables are required.** With no credentials the studio serves the on-device
+  engine, which runs entirely in the browser — that is the recommended public deployment.
 - Optional AI providers are configured via the in-app AI panel (memory-only) or env vars
   (`OPENAI_API_KEY`, `OPENAI_BASE_URL`, …) set in the Vercel dashboard. Keys are never persisted
   to disk and never serialised unmasked in API responses.

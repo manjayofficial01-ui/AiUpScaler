@@ -24,6 +24,6 @@ temporaries
 # Local audit workspace / agent state
 .workbuddy-ai/
 .zwork/
-artifacts/audit/
+artifacts/
 scripts/_probe*.mjs
 scripts/drive-upscale.mjs
