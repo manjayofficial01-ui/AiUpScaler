@@ -9,7 +9,7 @@ no account, no API key, the demo engine runs on-device in your browser.
 ![Ai_UpScaler studio — before/after split view of a 4K upscale](docs/screenshots/studio-workspace.png)
 
 <p align="center">
-  <img src="docs/screenshots/studio-empty.png" alt="Ai_UpScaler drop zone with provider presets" width="49%">
+  <img src="docs/screenshots/studio-empty.png" alt="Ai_UpScaler drop zone with the AI provider dropdown" width="49%">
 </p>
 
 ```bash
@@ -160,30 +160,49 @@ endpoint — the same protocol spoken by hosted providers and local runtimes:
 Runtime configuration API: `GET/PUT/DELETE /api/ai/config`,
 `GET /api/ai/models?refresh=1`, `POST /api/ai/analyze`.
 
-## MCP server — drive Lumina from any IDE
+## MCP server — drive Ai_UpScaler from any IDE
 
 `mcp/server.mjs` is a zero-dependency MCP (Model Context Protocol) stdio
 server exposing the running studio to MCP-capable IDEs and assistants:
 
 | Tool | Purpose |
 | ---- | ------- |
-| `lumina_status` | Providers, AI config (masked), limits |
-| `lumina_configure_ai` | Set preset / base URL / API key / models at runtime |
-| `lumina_list_models` | Auto-fetch the model catalogue |
-| `lumina_analyze` | Smart-context settings suggestion for an image file |
-| `lumina_upscale` | Upscale a local file and save the 4K result next to it |
-| `lumina_job` | Poll a job by id |
+| `ai_upscaler_health` | Confirm the studio is reachable; provider count and AI config source |
+| `ai_upscaler_status` | Providers, AI config (masked), limits |
+| `ai_upscaler_configure` | Set preset / base URL / API key / models at runtime |
+| `ai_upscaler_models` | Auto-fetch the model catalogue |
+| `ai_upscaler_analyze` | Smart-context settings suggestion for an image file |
+| `ai_upscaler_upscale` | Upscale a local file and save the 4K result next to it |
+| `ai_upscaler_job` | Poll a job by id |
 
-Register it (start the studio first, `npm run dev` or `npm start`):
+The original `lumina_*` names still work as aliases.
+
+### One-command install for all IDEs
+
+Start the studio first (`npm run dev` or `npm start`), then:
+
+```bash
+npm run mcp:install
+```
+
+The installer registers `ai-upscaler` in **ZCode, Qoder, WorkBuddy,
+Antigravity IDE, MiniMax, and AutoClaw** (plus the Antigravity/Gemini global
+config). Existing servers are preserved and a timestamped `.bak` is written
+next to each modified file. Preview with `node mcp/install.mjs --dry-run`.
+
+Per-IDE paths and a generic JSON snippet: [`mcp/README.md`](./mcp/README.md).
 
 ```jsonc
-// VS Code / Cursor: .mcp.json · Claude Desktop: mcpServers
+// Any MCP client: .mcp.json · Claude Desktop: mcpServers
 {
   "mcpServers": {
-    "lumina-4k": {
+    "ai-upscaler": {
       "command": "node",
       "args": ["<repo>/mcp/server.mjs"],
-      "env": { "LUMINA_URL": "http://127.0.0.1:3000" }
+      "env": {
+        "AI_UPSCALER_URL": "http://127.0.0.1:3000",
+        "LUMINA_URL": "http://127.0.0.1:3000"
+      }
     }
   }
 }

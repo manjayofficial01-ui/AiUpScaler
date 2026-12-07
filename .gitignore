@@ -26,3 +26,4 @@ temporaries
 .zwork/
 artifacts/audit/
 scripts/_probe*.mjs
+scripts/drive-upscale.mjs

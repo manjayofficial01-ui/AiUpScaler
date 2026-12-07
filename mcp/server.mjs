@@ -2,25 +2,25 @@
 /**
  * Ai_UpScaler MCP server (stdio, zero dependencies).
  *
- * Lets any MCP-capable IDE or assistant (VS Code, Cursor, Claude Desktop,
- * Windsurf…) drive a running Ai_UpScaler studio: inspect providers, configure the
+ * Lets any MCP-capable IDE or assistant (ZCode, Qoder, WorkBuddy, Antigravity,
+ * MiniMax, AutoClaw, VS Code, Cursor, Claude Desktop, Windsurf…) drive a
+ * running Ai_UpScaler studio: inspect providers, configure the
  * OpenAI-compatible AI provider, fetch models, run smart-context analysis,
  * and upscale images end to end.
  *
- * Tools talk to the Ai_UpScaler HTTP API (default http://127.0.0.1:3000, override
- * with LUMINA_URL). Start the studio first: npm run dev / npm start.
+ * Tools talk to the Ai_UpScaler HTTP API (default http://127.0.0.1:3000,
+ * override with AI_UPSCALER_URL or the legacy LUMINA_URL). Start the studio
+ * first: npm run dev / npm start.
  *
- * Register (VS Code / Cursor `.mcp.json`, Claude Desktop `mcpServers`):
- *   { "mcpServers": { "ai-upscaler": {
- *       "command": "node",
- *       "args": ["<repo>/mcp/server.mjs"],
- *       "env": { "LUMINA_URL": "http://127.0.0.1:3000" } } } }
+ * One-command registration for all supported IDEs:
+ *   node mcp/install.mjs
+ * Per-IDE paths and a generic JSON snippet: mcp/README.md
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const LUMINA_URL = (process.env.LUMINA_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
+const LUMINA_URL = (process.env.AI_UPSCALER_URL || process.env.LUMINA_URL || "http://127.0.0.1:3000").replace(/\/$/, "");
 const POLL_INTERVAL_MS = 1000;
 const POLL_TIMEOUT_MS = 1000 * 60 * 10;
 const PROTOCOL_VERSION = "2024-11-05";
@@ -102,7 +102,24 @@ function saveDataUrl(dataUrl, outputPath) {
 
 const TOOLS = [
   {
-    name: "lumina_status",
+    name: "ai_upscaler_health",
+    description:
+      "Connectivity check for the Ai_UpScaler studio. Returns the studio URL, default provider, available provider count, AI configuration source, and MCP server version.",
+    inputSchema: { type: "object", properties: {} },
+    async run() {
+      const catalog = await api("/api/upscale");
+      const ai = await api("/api/ai/config").catch(() => null);
+      const available = catalog.providers.filter((provider) => provider.available).length;
+      return [
+        `ok · Ai_UpScaler studio reachable at ${LUMINA_URL}`,
+        `MCP server ${SERVER_INFO.version} · ${TOOLS.length} tools`,
+        `Default provider: ${catalog.defaultProvider} · ${available}/${catalog.providers.length} providers available`,
+        `AI config: ${ai?.config ? `${ai.config.baseUrl} (${ai.config.source})` : "demo / not configured"}`,
+      ].join("\n");
+    },
+  },
+  {
+    name: "ai_upscaler_status",
     description:
       "Ai_UpScaler studio status: upscale providers (demo/Replicate/Fal/local/OpenAI-compatible), AI provider configuration (masked), limits and batch capabilities.",
     inputSchema: { type: "object", properties: {} },
@@ -121,7 +138,7 @@ const TOOLS = [
     },
   },
   {
-    name: "lumina_configure_ai",
+    name: "ai_upscaler_configure",
     description:
       "Configure the OpenAI-compatible AI provider at runtime: preset (openai, gemini, openrouter, groq, together, ollama, lmstudio, vllm, custom), base URL, API key, image/vision models. Omit apiKey to keep the stored one.",
     inputSchema: {
@@ -150,7 +167,7 @@ const TOOLS = [
     },
   },
   {
-    name: "lumina_list_models",
+    name: "ai_upscaler_models",
     description: "Auto-fetch the model catalogue from the configured OpenAI-compatible endpoint (GET /v1/models).",
     inputSchema: {
       type: "object",
@@ -163,7 +180,7 @@ const TOOLS = [
     },
   },
   {
-    name: "lumina_analyze",
+    name: "ai_upscaler_analyze",
     description:
       "Smart context: send an image to the configured vision model and get suggested upscale settings (preset, engine, denoise, sharpen, creative params).",
     inputSchema: {
@@ -191,7 +208,7 @@ const TOOLS = [
     },
   },
   {
-    name: "lumina_upscale",
+    name: "ai_upscaler_upscale",
     description:
       "Upscale an image through the Ai_UpScaler studio (demo engine, configured AI provider, or pinned provider) and save the result next to the input or to output_path.",
     inputSchema: {
@@ -252,7 +269,7 @@ const TOOLS = [
     },
   },
   {
-    name: "lumina_job",
+    name: "ai_upscaler_job",
     description: "Read the status of an upscale job (progress, phase, plan, error).",
     inputSchema: {
       type: "object",
@@ -266,6 +283,17 @@ const TOOLS = [
     },
   },
 ];
+
+/** Backwards-compatible aliases for the original `lumina_*` tool names. */
+const TOOL_ALIASES = {
+  lumina_health: "ai_upscaler_health",
+  lumina_status: "ai_upscaler_status",
+  lumina_configure_ai: "ai_upscaler_configure",
+  lumina_list_models: "ai_upscaler_models",
+  lumina_analyze: "ai_upscaler_analyze",
+  lumina_upscale: "ai_upscaler_upscale",
+  lumina_job: "ai_upscaler_job",
+};
 
 async function imageDimensions(filePath) {
   // Parse PNG IHDR / JPEG SOF without dependencies; dimensions are needed for
@@ -346,6 +374,8 @@ async function handleMessage(line) {
         protocolVersion: PROTOCOL_VERSION,
         capabilities: { tools: {} },
         serverInfo: SERVER_INFO,
+        instructions:
+          "Ai_UpScaler studio control. Start the studio first (npm run dev or npm start), then call ai_upscaler_health. Use ai_upscaler_status for providers/limits, ai_upscaler_configure for the OpenAI-compatible provider, ai_upscaler_models to fetch models, ai_upscaler_analyze for smart-context settings, ai_upscaler_upscale for a file-to-4K run, and ai_upscaler_job to poll. Legacy lumina_* names are accepted as aliases.",
       });
       return;
     case "ping":
@@ -357,9 +387,11 @@ async function handleMessage(line) {
       });
       return;
     case "tools/call": {
-      const tool = TOOLS.find((entry) => entry.name === params?.name);
+      const requested = params?.name;
+      const resolved = TOOL_ALIASES[requested] ?? requested;
+      const tool = TOOLS.find((entry) => entry.name === resolved);
       if (!tool) {
-        error(id, -32602, `Unknown tool: ${params?.name}`);
+        error(id, -32602, `Unknown tool: ${requested}`);
         return;
       }
       try {
@@ -374,4 +406,6 @@ async function handleMessage(line) {
   }
 }
 
-console.error(`[ai-upscaler MCP] ready · studio at ${LUMINA_URL} · ${TOOLS.length} tools`);
+console.error(
+  `[ai-upscaler MCP] ready · studio at ${LUMINA_URL} · ${TOOLS.length} tools · legacy lumina_* aliases enabled`,
+);

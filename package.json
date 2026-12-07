@@ -11,7 +11,9 @@
     "test": "node --import ./scripts/register-alias.mjs --test \"tests/*.test.ts\"",
     "smoke": "node scripts/smoke-api.mjs",
     "verify": "npm run typecheck && npm run test && npm run build",
-    "smoke:ai": "node scripts/smoke-ai.mjs"
+    "smoke:ai": "node scripts/smoke-ai.mjs",
+    "mcp:install": "node mcp/install.mjs",
+    "mcp:dry-run": "node mcp/install.mjs --dry-run"
   },
   "dependencies": {
     "@radix-ui/react-dropdown-menu": "^2.1.4",
