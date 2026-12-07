@@ -133,6 +133,7 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
               title={entry.detail}
               className={cn(
                 "rounded-lg border px-2 py-1.5 text-left text-[10px] font-medium transition-all",
+                entry.id === "custom" && "col-span-2",
                 preset === entry.id
                   ? "border-accent/45 bg-accent/[0.08] text-accent"
                   : "border-line bg-ink-850/60 text-zinc-400 hover:border-line-strong hover:text-zinc-200",
@@ -226,8 +227,9 @@ export function AiPanel({ hasImage }: { hasImage: boolean }) {
 
         <p className="flex items-start gap-1 text-[9px] leading-snug text-zinc-600">
           <WandSparkles className="mt-[2px] h-2.5 w-2.5 shrink-0" />
-          Works with OpenAI, Gemini, OpenRouter, Groq, Together and local runtimes (Ollama, LM Studio, vLLM).
-          Upscaling uses /images/edits; smart context uses vision chat.
+          Works with OpenAI, Gemini, OpenRouter, Groq, Together, local runtimes (Ollama, LM Studio,
+          vLLM) and any custom OpenAI-compatible endpoint. Upscaling uses /images/edits; smart
+          context uses vision chat.
         </p>
       </div>
     </Section>

@@ -21,7 +21,7 @@ const KEY = "sk-test-abcdef123456";
 
 test("endpoint presets cover hosted and local runtimes", () => {
   const ids = AI_ENDPOINT_PRESETS.map((preset) => preset.id);
-  for (const expected of ["openai", "gemini", "openrouter", "groq", "together", "ollama", "lmstudio", "vllm"]) {
+  for (const expected of ["openai", "gemini", "openrouter", "groq", "together", "ollama", "lmstudio", "vllm", "custom"]) {
     assert.ok(ids.includes(expected), expected);
   }
   assert.equal(AI_ENDPOINT_PRESETS.length, new Set(ids).size, "preset ids must be unique");
@@ -38,6 +38,25 @@ test("normalizeAiConfig keeps a custom base URL and strips the trailing slash", 
   const config = normalizeAiConfig({ preset: "vllm", baseUrl: "http://127.0.0.1:9999/v1/", apiKey: "" });
   assert.equal(config.baseUrl, "http://127.0.0.1:9999/v1");
   assert.equal(config.preset, "vllm");
+});
+
+test("normalizeAiConfig supports the custom OpenAI-compatible preset", () => {
+  // Hosted custom endpoint: key required.
+  const hosted = normalizeAiConfig({
+    preset: "custom",
+    baseUrl: "https://ai.example.com/api/v1",
+    apiKey: KEY,
+    model: "my-upscaler",
+  });
+  assert.equal(hosted.preset, "custom");
+  assert.equal(hosted.baseUrl, "https://ai.example.com/api/v1");
+  assert.equal(hosted.model, "my-upscaler");
+  // Local custom endpoint: key optional.
+  const local = normalizeAiConfig({ preset: "custom", baseUrl: "127.0.0.1:8080/v1", apiKey: "" });
+  assert.equal(local.baseUrl, "http://127.0.0.1:8080/v1");
+  assert.equal(local.preset, "custom");
+  // Missing base URL is a clear error, not a silent fallback.
+  assert.throws(() => normalizeAiConfig({ preset: "custom", baseUrl: "", apiKey: KEY }), /base URL/i);
 });
 
 test("normalizeAiConfig accepts a scheme-less local URL", () => {

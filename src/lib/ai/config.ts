@@ -100,11 +100,18 @@ export const AI_ENDPOINT_PRESETS: AiEndpointPreset[] = [
   },
   {
     id: "vllm",
-    label: "vLLM / custom (local)",
+    label: "vLLM (local)",
     baseUrl: "http://127.0.0.1:8000/v1",
     local: true,
     needsKey: false,
     detail: "Self-hosted OpenAI-compatible server",
+  },
+  {
+    id: "custom",
+    label: "Custom (OpenAI-compatible)",
+    baseUrl: "",
+    needsKey: true,
+    detail: "Any OpenAI-compatible endpoint — paste its base URL",
   },
 ];
 
@@ -138,6 +145,9 @@ export function normalizeAiConfig(raw: unknown): AiConfigInput {
   const fallback = AI_PRESET_MAP[preset];
 
   let baseUrl = typeof input.baseUrl === "string" ? input.baseUrl.trim() : fallback.baseUrl;
+  if (!baseUrl && preset === "custom") {
+    throw new AiConfigError("Custom provider needs a base URL — paste the /v1 endpoint of your provider.");
+  }
   if (!baseUrl) baseUrl = fallback.baseUrl;
   if (!/^https?:\/\//i.test(baseUrl)) baseUrl = `http://${baseUrl}`;
   try {

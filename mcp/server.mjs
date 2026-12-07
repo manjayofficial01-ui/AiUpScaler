@@ -123,7 +123,7 @@ const TOOLS = [
   {
     name: "lumina_configure_ai",
     description:
-      "Configure the OpenAI-compatible AI provider at runtime: preset (openai, gemini, openrouter, groq, together, ollama, lmstudio, vllm), base URL, API key, image/vision models. Omit apiKey to keep the stored one.",
+      "Configure the OpenAI-compatible AI provider at runtime: preset (openai, gemini, openrouter, groq, together, ollama, lmstudio, vllm, custom), base URL, API key, image/vision models. Omit apiKey to keep the stored one.",
     inputSchema: {
       type: "object",
       properties: {

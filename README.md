@@ -118,7 +118,7 @@ Set any of the following to route jobs through a hosted provider. The adapter pa
 | `REPLICATE_API_TOKEN`   | Replicate | `nightmareai/real-esrgan`, `philz1337x/clarity-upscaler` |
 | `FAL_KEY`               | Fal.ai    | `fal-ai/real-esrgan` (faithful)                    |
 | `LOCAL_INFERENCE_URL`   | Local     | Your Real-ESRGAN / Flux-Upscaler endpoint          |
-| `OPENAI_API_KEY` / `OPENAI_BASE_URL` | OpenAI-compatible | Any `/v1` endpoint: OpenAI, Gemini, OpenRouter, Groq, Together, Ollama, LM Studio, vLLM |
+| `OPENAI_API_KEY` / `OPENAI_BASE_URL` | OpenAI-compatible | Any `/v1` endpoint: OpenAI, Gemini, OpenRouter, Groq, Together, Ollama, LM Studio, vLLM, or any custom OpenAI-compatible service |
 
 When several credentials are present, the studio prefers the OpenAI-compatible
 provider (configurable in the AI panel), then Replicate, Fal, local — and demo

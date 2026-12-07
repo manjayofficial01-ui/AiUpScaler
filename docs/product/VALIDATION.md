@@ -14,7 +14,7 @@ Baseline revision: `29c392a` (main). Candidate: working tree of the feature bran
 | AI provider E2E | `npm run smoke:ai` (mock OpenAI server, offline) | 8 pass / 0 fail |
 | MCP protocol | stdio probe: initialize / tools/list / tools/call | verified: 6 tools listed, status + configure round-trips |
 | E2E journey (demo) | preview browser: sample → job → render → compare | verified earlier pass: DONE at 3840×2560, render 1.9s |
-| E2E journey (UI) | preview browser with AI panel rendered | panel renders all 8 presets + controls; error toast path verified against a dead endpoint |
+| E2E journey (UI) | preview browser with AI panel rendered | panel renders all 9 presets + controls; error toast path verified against a dead endpoint |
 
 ## Defects found and fixed (evidence-based)
 
@@ -65,3 +65,13 @@ Follow-up to the 2026-12-06 audit (same day). All fixes re-verified with the sam
 - MCP server (stdio, zero deps): 6 tools; fixed an exit-before-drain bug where in-flight tool calls were killed when stdin closed (found by probe, observed: only initialize responded).
 - Security: API keys masked in every response, raw key never serialized (unit-asserted); runtime keys live in process memory only; blank-key re-save keeps the stored secret for the same endpoint.
 - smoke-api now pins `provider: "demo"` for on-device checks — auto resolution legitimately prefers a configured AI provider (observed on this machine, which carries real `OPENAI_*` env vars).
+
+## Custom OpenAI-compatible preset (v1.2.0)
+
+- `custom` preset added: any OpenAI-compatible endpoint via user-supplied base URL; hosted
+  custom endpoints require a key, local ones do not (same rule as other presets).
+- Missing base URL on custom = explicit AiConfigError (no silent fallback to OpenAI).
+- `verified`: 53/53 unit tests (new custom-preset cases: hosted key required, local keyless,
+  missing URL error); `npm run smoke:ai` 8/8; UI flow verified in production build — Custom
+  preset renders, config saved at runtime with custom base URL + model ids, key masked.
+- MCP `configure_ai` accepts `preset: "custom"` (docs string updated).
