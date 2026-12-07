@@ -3,6 +3,15 @@
 A dark studio workspace for restoring and upscaling images to exact 4K, with faithful and
 generative engines, a batch queue and 300 DPI print export.
 
+**Live app:** [https://ai-upscaler-vibe-coder17.vercel.app](https://ai-upscaler-vibe-coder17.vercel.app) —
+no account, no API key, the demo engine runs on-device in your browser.
+
+![Ai_UpScaler studio — before/after split view of a 4K upscale](docs/screenshots/studio-workspace.png)
+
+<p align="center">
+  <img src="docs/screenshots/studio-empty.png" alt="Ai_UpScaler drop zone with provider presets" width="49%">
+</p>
+
 ```bash
 npm install
 npm run dev        # http://localhost:3000
@@ -268,6 +277,8 @@ npm i -g vercel && vercel --prod
 ```
 
 Deployment notes:
+
+- **Live instance:** https://ai-upscaler-vibe-coder17.vercel.app
 
 - **No environment variables are required.** With no credentials the studio serves the demo
   engine, which runs entirely on-device — that is the recommended public deployment.
